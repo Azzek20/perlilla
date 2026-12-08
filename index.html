@@ -14,6 +14,19 @@ h1.neon{font-size:clamp(30px,9vw,54px);line-height:1}
 .cg{position:relative;border:0;background:#000;padding:0;aspect-ratio:2/3;overflow:hidden;border-radius:8px;outline:2px solid rgba(255,255,255,.14)}
 .cg img{width:100%;height:100%;object-fit:cover;display:block}
 .cg span{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 5px;font-size:12px;font-weight:900;text-transform:uppercase;font-style:italic;background:linear-gradient(transparent,#000d)}
+.cg{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;transition:transform .65s ease,outline-color .65s,box-shadow .65s}
+.cg img{-webkit-user-drag:none;pointer-events:none}
+.cg.hold{transform:scale(1.12);outline-color:var(--gold);box-shadow:0 0 22px #ffc83acc;z-index:2}
+.bigp{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:18px;background:radial-gradient(120% 90% at 50% 20%,#5a1380,#1a0536 60%,#06010f)}
+.bigp.on{display:flex}
+.bigp .pf{height:min(56vh,calc((100vw - 48px)*1.5));aspect-ratio:2/3;border:3px solid var(--gold);border-radius:18px;overflow:hidden;box-shadow:0 0 60px #ffc83a99,0 20px 50px #000b;animation:bigin .45s cubic-bezier(.2,1.3,.3,1) both}
+.bigp .pf img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.bigp .nm{font-size:clamp(30px,9vw,56px);font-weight:900;font-style:italic;line-height:1;text-shadow:3px 3px 0 var(--pink),-2px -1px 0 var(--cyan);text-transform:uppercase}
+.bigp .q{font-size:clamp(18px,5vw,26px);font-weight:800;text-align:center}
+.bigp .row{display:flex;gap:12px;width:min(420px,100%)}.bigp .row .btn{flex:1}
+.bigp .go{font-size:clamp(15px,4.4vw,24px);letter-spacing:.22em;font-weight:900;color:var(--gold);text-align:center;animation:pl 1s infinite alternate}
+@keyframes bigin{from{transform:scale(.55) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pl{from{opacity:.45}to{opacity:1}}
 .cg.taken{opacity:.35;filter:grayscale(1);pointer-events:none}
 .cg.taken::after{content:"OCUPADO";position:absolute;top:8px;left:0;right:0;font-size:11px;font-weight:900;letter-spacing:.1em;background:#000a;padding:3px}
 .dots{display:flex;gap:6px;margin-top:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--cyan);animation:b 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
@@ -83,6 +96,8 @@ h1.neon{font-size:clamp(30px,9vw,54px);line-height:1}
   <div style="font-size:64px" id="d_i">✅</div><h1 class="neon" id="d_t"></h1><p class="sub" id="d_m"></p><p class="sub" id="d_c" style="opacity:.7"></p>
 </section>
 
+<div class="bigp" id="bp_ask"><div class="pf" id="bp_pf"></div><div class="nm" id="bp_nm"></div><div class="q">¿Este es tu personaje?</div><div class="row"><button class="btn" id="bp_no" type="button">No</button><button class="btn main" id="bp_si" type="button">Sí</button></div></div>
+<div class="bigp" id="bp_go"><div class="pf" id="bg_pf"></div><div class="nm" id="bg_nm"></div><div class="go">DE CAMINO A LAS VOTACIONES</div><div class="dots"><i></i><i></i><i></i></div></div>
 <div class="modal" id="m_pick"><div class="box"><h3 id="mp_t"></h3><p>Una vez dentro no podrás cambiar de personaje desde este móvil.</p><div class="row"><button class="btn" id="mp_no">No</button><button class="btn main" id="mp_si">Sí, soy yo</button></div></div></div>
 <div class="modal" id="m_fin"><div class="box"><h3>¿Finalizar tu votación?</h3><p><b>Esta acción es IRREVERSIBLE.</b> Tus votos se guardarán definitivamente y no podrás revisarlos, modificarlos ni volver a votar en esta sesión.</p><div class="row"><button class="btn" id="mf_no">Todavía no</button><button class="btn main" id="mf_si">Finalizar definitivamente</button></div></div></div>
 
@@ -128,21 +143,38 @@ function showPick(){
   pickT=setInterval(function(){U.rpc("session_public",{p_code:code}).then(function(r){setOnline(true);if(r.ok){pub=r;if(r.status!=="open"){clearInterval(pickT);fail("Acceso cerrado","El organizador ha cerrado el acceso mientras elegías.")}else drawPick()}}).catch(function(){setOnline(false)})},3000);
 }
 function drawPick(){
+  if(document.querySelector(".cg.hold")||$("bp_ask").classList.contains("on")||$("bp_go").classList.contains("on"))return;
   var g=$("grid");g.innerHTML="";var taken=pub.taken||[];
   PN.P.forEach(function(p){var b=el("button","cg"+(taken.indexOf(p[0])>=0?" taken":""));b.type="button";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];b.appendChild(im);b.appendChild(el("span","",p[1]));
-    b.onclick=function(){$("mp_t").textContent="¿Eres "+p[1]+"?";$("m_pick").style.display="flex";$("mp_no").onclick=function(){$("m_pick").style.display="none"};$("mp_si").onclick=function(){$("m_pick").style.display="none";tryJoin(p[0],false)}};g.appendChild(b)})
+    holdSetup(b,p);g.appendChild(b)})
+}
+var loadT0=0;
+function bigFill(pf,nm,p){var f=$(pf);f.innerHTML="";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];f.appendChild(im);$(nm).textContent=p[1]}
+function hideLoad(){$("bp_go").classList.remove("on")}
+function holdSetup(b,p){
+  var t=null,fired=false;
+  function clr(){clearTimeout(t);t=null;b.classList.remove("hold")}
+  b.addEventListener("pointerdown",function(){fired=false;b.classList.add("hold");clearTimeout(t);t=setTimeout(function(){fired=true;b.classList.remove("hold");if(navigator.vibrate)try{navigator.vibrate(40)}catch(e){}
+    bigFill("bp_pf","bp_nm",p);$("bp_ask").classList.add("on");
+    $("bp_no").onclick=function(){$("bp_ask").classList.remove("on")};
+    $("bp_si").onclick=function(){$("bp_ask").classList.remove("on");bigFill("bg_pf","bg_nm",p);$("bp_go").classList.add("on");loadT0=Date.now();tryJoin(p[0],false)}},650)});
+  ["pointerup","pointerleave","pointercancel"].forEach(function(e){b.addEventListener(e,clr)});
+  b.addEventListener("contextmenu",function(e){e.preventDefault()});
+  b.addEventListener("click",function(){if(fired){fired=false;return}U.toast("Mantén pulsado tu personaje")});
 }
 function tryJoin(ch,auto){
   U.rpc("join_session",{p_code:code,p_char:ch,p_token:token}).then(function(r){
     setOnline(true);
-    if(r.ok){me=ch;meP=U.CHAR[ch];U.ls(KC,ch);clearInterval(pickT);startPoll();return}
+    if(r.ok){me=ch;meP=U.CHAR[ch];U.ls(KC,ch);clearInterval(pickT);
+      if($("bp_go").classList.contains("on")){setTimeout(function(){startPoll();setTimeout(hideLoad,500)},Math.max(0,2300-(Date.now()-loadT0)))}else startPoll();return}
+    hideLoad();
     if(r.error==="device_has_other")return tryJoin(r.char,true);
     if(r.error==="expelled")return fail("Expulsado","El organizador te ha expulsado de esta sesión.");
     if(r.error==="taken"){U.ls(KC,null);U.toast("Ese personaje ya lo está usando otro móvil");return pub&&pub.status==="open"?U.rpc("session_public",{p_code:code}).then(function(p){pub=p;showPick()}):fail("Personaje ocupado","Este personaje se usa en otro dispositivo.")}
     if(r.error==="closed")return fail("Acceso cerrado","El organizador ya cerró el acceso a esta sesión.");
     if(r.error==="cancelled")return fail("Sesión cancelada","El organizador ha cancelado esta sesión.");
     fail("No se pudo entrar","Error: "+r.error,true);
-  }).catch(function(){setOnline(false);if(auto)fail("Sin conexión","No he podido conectar con el servidor.",true);else U.toast("Sin conexión, inténtalo de nuevo")});
+  }).catch(function(){hideLoad();setOnline(false);if(auto)fail("Sin conexión","No he podido conectar con el servidor.",true);else U.toast("Sin conexión, inténtalo de nuevo")});
 }
 
 /* ---------- sondeo del estado ---------- */
