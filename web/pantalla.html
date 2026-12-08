@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Premios Perlilla Negra · Pantalla principal</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body{overflow:hidden}
+.view{position:fixed;inset:0;display:none;flex-direction:column;padding:2.2vh 3vw;overflow-y:auto}
+.view.on{display:flex}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:1.6vh}
+.top .nm{font-size:clamp(14px,1.6vw,22px);letter-spacing:.3em;font-weight:800;opacity:.85}
+.top .sp{flex:1}
+.pill{background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:7px 13px;font-size:11px;letter-spacing:.1em;font-weight:800;text-transform:uppercase}
+.big{font-size:clamp(34px,6.2vw,96px);line-height:1}
+.center{align-items:center;justify-content:center;text-align:center;gap:2vh}
+input,select{font:inherit;color:#fff;background:#0008;border:1px solid #fff4;border-radius:10px;padding:12px 14px;width:100%}
+.card{background:#ffffff0d;border:1px solid #ffffff22;border-radius:16px;padding:18px}
+.form{width:min(520px,92vw);display:flex;flex-direction:column;gap:12px;text-align:left}
+.form label{font-size:12px;letter-spacing:.1em;opacity:.8;text-transform:uppercase;font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* abierto */
+.split{display:grid;grid-template-columns:minmax(300px,38vw) 1fr;gap:3vw;flex:1;min-height:0}
+#qrbox{background:#fff;border-radius:18px;padding:1.4vw;width:100%;aspect-ratio:1}
+#qrbox svg{width:100%;height:100%;display:block}
+#qrurl{font-size:clamp(11px,1vw,15px);opacity:.75;margin-top:10px;word-break:break-all;text-align:center}
+.cnt{font-size:clamp(46px,8vw,120px);font-weight:900;line-height:1;color:var(--gold)}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;align-content:start;overflow-y:auto;padding-right:6px}
+.pc{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#ffffff0f;border:1px solid #ffffff22}
+.pc .av{width:46px;height:46px}.pc .n{font-weight:800;font-size:15px}.pc .s{font-size:11px;opacity:.75;margin-top:2px}
+.pc.fin{border-color:var(--ok);background:rgba(61,220,151,.1)}.pc.exp{border-color:var(--red);opacity:.55}
+.pc .x{margin-left:auto;border:1px solid #ff4d6d99;background:#ff4d6d22;border-radius:8px;font-size:11px;padding:5px 8px;font-weight:800}
+.bar{height:2.4vh;min-height:14px;border-radius:12px;background:#ffffff1a;overflow:hidden;margin:1.6vh 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--orange),var(--gold));transition:width .6s}
+.stats{display:flex;gap:2vw;flex-wrap:wrap;margin:1vh 0 2vh}.stats div{font-size:clamp(12px,1.2vw,17px);opacity:.9}.stats b{display:block;font-size:clamp(20px,2.4vw,36px);color:var(--gold)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* cuenta atrás */
+#cdnum{font-size:clamp(120px,32vw,420px);font-weight:900;line-height:1;background:linear-gradient(180deg,#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 40px #ff2fa0aa)}
+/* gala */
+#gala{position:fixed;inset:0;z-index:60;display:none;background:radial-gradient(120% 90% at 50% 0%,#6a1b8a 0%,#2a0a4d 40%,#0b0320 100%);overflow:hidden}
+#gala.on{display:block}
+#gstage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3vh 3vw}
+#gcat{font-size:clamp(14px,1.6vw,22px);letter-spacing:.5em;opacity:.8;font-weight:800;margin-bottom:1.5vh}
+#gtitle{font-size:clamp(40px,8.4vw,140px);line-height:.95;text-align:center;animation:pop .9s cubic-bezier(.2,1.4,.3,1) both}
+#gsus{font-size:clamp(18px,2.6vw,40px);margin-top:3vh;opacity:.9;animation:pulse 1s infinite alternate}
+@keyframes pop{from{transform:scale(.3) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{from{opacity:.3;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
+@keyframes rise{from{transform:translateY(60px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 30px #ffc83a88}50%{box-shadow:0 0 80px #ffc83acc}}
+#podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:2vw;align-items:end;width:min(1500px,96vw);height:62vh}
+.slot{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:1.2vh;height:100%}
+.slot.s1{order:2}.slot.s2{order:1}.slot.s3{order:3}
+.slot .ph{flex:none;text-align:center;font-size:clamp(40px,6vw,90px);opacity:.25;font-weight:900}
+.res{position:relative;border-radius:18px;padding:1.4vh 1vw;text-align:center;background:linear-gradient(180deg,#ffffff1c,#ffffff08);border:2px solid #ffffff44;animation:rise .8s cubic-bezier(.2,1.2,.3,1) both;overflow:hidden}
+.res.r1{border-color:var(--gold);animation:rise .9s both,glow 1.6s infinite;background:linear-gradient(180deg,#ffc83a33,#ffffff08)}
+.res.r2{border-color:var(--silver)}.res.r3{border-color:var(--bronze)}
+.res .med{font-size:clamp(34px,5vw,76px);line-height:1}
+.res .mm{margin:1vh auto;width:100%;height:20vh;display:flex;align-items:center;justify-content:center}
+.res.r1 .mm{height:26vh}
+.res .mm img,.res .mm video{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+.res .t{font-weight:900;font-size:clamp(16px,2.2vw,34px);line-height:1.1}
+.res.r1 .t{font-size:clamp(20px,3vw,48px)}
+.res .w{font-size:clamp(11px,1.1vw,17px);opacity:.75;margin-top:.4vh}
+.res .pts{font-size:clamp(20px,2.6vw,42px);font-weight:900;color:var(--gold);margin-top:.8vh}
+.res .av{width:clamp(34px,3.4vw,58px);height:clamp(34px,3.4vw,58px)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#conf{position:absolute;inset:0;pointer-events:none}
+#gskip{position:absolute;right:14px;bottom:12px;opacity:.25;font-size:11px;z-index:3}
+#gskip:hover{opacity:1}
+.setrow{display:flex;gap:10px;align-items:center;justify-content:space-between}
+</style></head>
+<body><div class="bgfx"></div>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+
+<!-- acceso del organizador -->
+<section class="view center on" id="v_login">
+  <div style="letter-spacing:.45em;font-weight:700;opacity:.85">PERLILLA NEGRA · VIII</div>
+  <h1 class="neon big">Pantalla principal</h1>
+  <div class="form card"><label for="in_pass">Clave de organizador</label><input id="in_pass" type="password" autocomplete="current-password" placeholder="La que configuraste en Supabase">
+    <button class="btn main" id="b_login">Entrar</button><div id="login_err" style="color:var(--red);font-size:13px;min-height:16px"></div></div>
+</section>
+
+<!-- sesiones -->
+<section class="view center" id="v_sessions">
+  <h1 class="neon big" style="font-size:clamp(30px,5vw,70px)">Sesiones</h1>
+  <div class="form card">
+    <label for="in_name">Nombre de la sesión</label><input id="in_name" value="Premios Perlilla Negra VIII">
+    <div class="two"><div><label for="in_cd">Cuenta atrás inicial (s)</label><input id="in_cd" type="number" min="3" max="60" value="10"></div>
+    <div><label for="in_gp">Entre puestos (s)</label><input id="in_gp" type="number" min="1" max="20" value="4"></div></div>
+    <div class="two"><div><label for="in_gc">Entre categorías (s)</label><input id="in_gc" type="number" min="1" max="30" value="6"></div>
+    <div><label for="in_an">Velocidad animaciones</label><select id="in_an"><option value="1">Normal</option><option value="1.5">Lenta</option><option value="0.7">Rápida</option></select></div></div>
+    <button class="btn main" id="b_new">Crear nueva sesión</button>
+  </div>
+  <div class="form" id="slist" style="max-height:30vh;overflow-y:auto"></div>
+</section>
+
+<!-- sesión abierta: QR -->
+<section class="view" id="v_open">
+  <div class="top"><span class="nm" id="o_name"></span><span class="sp"></span><button class="pill" data-music>♪ Música</button><button class="pill" data-back>Sesiones</button></div>
+  <div class="split">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="neon" style="font-size:clamp(20px,2.6vw,38px);margin-bottom:1.5vh;text-align:center">Escanea para votar</div>
+      <div id="qrbox"></div><div id="qrurl"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;min-height:0">
+      <div class="row" style="align-items:flex-end"><div><div style="opacity:.8;letter-spacing:.2em;font-size:13px;font-weight:700">PARTICIPANTES CONECTADOS</div><div class="cnt" id="o_cnt">0</div></div><span style="flex:1"></span>
+        <button class="btn main" id="b_close" style="font-size:clamp(13px,1.3vw,20px);padding:18px 26px">Cerrar acceso a participantes</button></div>
+      <div class="plist" id="o_list" style="margin-top:2vh;flex:1"></div>
+      <div class="row" style="margin-top:1vh"><button class="btn danger" data-cancel style="font-size:11px;padding:9px 14px">Cancelar sesión</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- votando -->
+<section class="view" id="v_voting">
+  <div class="top"><span class="nm" id="t_name"></span><span class="sp"></span><button class="pill" data-music>♪ Música</button><button class="pill" data-back>Sesiones</button></div>
+  <div class="neon" style="font-size:clamp(16px,2vw,30px);letter-spacing:.2em">VOTOS REALIZADOS</div>
+  <div class="cnt" id="t_big" style="font-size:clamp(60px,12vw,190px)">0 / 0</div>
+  <div class="bar"><i id="t_bar"></i></div>
+  <div class="stats"><div>Participantes<b id="t_tot">0</b></div><div>Finalizados<b id="t_fin">0</b></div><div>Votando<b id="t_run">0</b></div><div>Expulsados<b id="t_exp">0</b></div><div>Estado<b id="t_st" style="font-size:clamp(14px,1.6vw,24px)">VOTANDO</b></div></div>
+  <div class="plist" id="t_list" style="flex:1;min-height:0"></div>
+  <div class="row" style="margin-top:1vh"><button class="btn" id="b_force" style="font-size:11px;padding:9px 14px">Cierre manual</button><button class="btn" id="b_reopen" style="font-size:11px;padding:9px 14px">Reabrir acceso</button><button class="btn danger" data-cancel style="font-size:11px;padding:9px 14px">Cancelar sesión</button></div>
+</section>
+
+<!-- cuenta atrás -->
+<section class="view center" id="v_count">
+  <div class="neon" style="font-size:clamp(24px,4vw,64px)">¡Todas las votaciones han finalizado!</div>
+  <div style="opacity:.85;letter-spacing:.3em;font-weight:700">LA GALA EMPIEZA EN</div>
+  <div id="cdnum">10</div>
+  <button class="btn" id="b_abort" style="font-size:11px;padding:9px 14px;opacity:.6">Detener cuenta atrás</button>
+</section>
+
+<!-- final -->
+<section class="view center" id="v_end">
+  <div style="font-size:90px">🏆</div><h1 class="neon big">Fin de la gala</h1><p style="opacity:.85;font-size:20px">¡Gracias por votar, Perlilla!</p>
+  <div class="row"><button class="btn main" id="b_replay">Repetir la gala</button><button class="btn" data-back>Sesiones</button></div>
+</section>
+<section class="view center" id="v_cancel"><div style="font-size:70px">⛔</div><h1 class="neon big" style="font-size:clamp(30px,5vw,70px)">Sesión cancelada</h1><button class="btn" data-back>Volver</button></section>
+<section class="view center" id="v_err"><div style="font-size:70px">📡</div><h1 class="neon" id="err_t" style="font-size:clamp(26px,4vw,56px)"></h1><p id="err_m" style="opacity:.85;max-width:620px;line-height:1.5"></p><button class="btn" id="b_retry">Reintentar</button></section>
+
+<!-- gala -->
+<div id="gala"><canvas id="conf"></canvas><div id="flash"></div>
+  <div id="gstage"><div id="gcat"></div><div id="gtitle" class="gtitle"></div><div id="gsus"></div><div id="podium" style="display:none"></div></div>
+  <button class="pill" id="gskip" type="button">Saltar categoría ▸</button></div>
+
+<div class="modal" id="m_conf"><div class="box"><h3 id="mc_t"></h3><p id="mc_p"></p><div class="row" style="justify-content:center"><button class="btn" id="mc_no">No</button><button class="btn main" id="mc_si">Confirmar</button></div></div></div>
+
+<script src="catalog.js"></script><script src="config.js"></script><script src="common.js"></script><script src="qrcode.js"></script>
+<script>
+(function(){
+var U=PNU,$=U.$,el=U.el,PN=window.PN;
+var pass=U.ls("pn_admin")||"",code=(location.hash||"").replace("#","")||U.ls("pn_session")||"";
+var S=null,offset=0,busy=false,tickT=null,lastStatus=null,galaRunning=false,results=null,qrFor="",cdFired=false,music=false,skip=false;
+var VIEWS=["v_login","v_sessions","v_open","v_voting","v_count","v_end","v_cancel","v_err"];
+function view(id){VIEWS.forEach(function(v){$(v).classList.toggle("on",v===id)})}
+function call(fn,a){a=a||{};a.p_pass=pass;return U.rpc(fn,a)}
+function netErr(){view("v_err");$("err_t").textContent="Sin conexión";$("err_m").textContent="No llego al servidor. La sesión se conserva: en cuanto vuelva la conexión se recupera sola.";$("b_retry").onclick=function(){tick()}}
+function confirmBox(t,p,fn){$("mc_t").textContent=t;$("mc_p").textContent=p;$("m_conf").style.display="flex";$("mc_no").onclick=function(){$("m_conf").style.display="none"};$("mc_si").onclick=function(){$("m_conf").style.display="none";fn()}}
+function setMusic(on){music=on;var a=$("bgm");if(on){a.volume=.5;var p=a.play();if(p&&p.catch)p.catch(function(){})}else a.pause();document.querySelectorAll("[data-music]").forEach(function(b){b.textContent=on?"♪ Música: sí":"♪ Música: no"})}
+document.querySelectorAll("[data-music]").forEach(function(b){b.onclick=function(){setMusic(!music)}});
+document.querySelectorAll("[data-back]").forEach(function(b){b.onclick=function(){leave()}});
+function leave(){code="";U.ls("pn_session",null);history.replaceState(null,"",location.pathname);clearTimeout(tickT);galaRunning=false;$("gala").classList.remove("on");showSessions()}
+
+/* ---------- login y sesiones ---------- */
+$("b_login").onclick=login;$("in_pass").onkeydown=function(e){if(e.key==="Enter")login()};
+function login(){
+  var p=$("in_pass").value;if(!p)return;$("login_err").textContent="";
+  if(!U.configured()){$("login_err").textContent="Falta rellenar config.js con los datos de Supabase.";return}
+  U.rpc("admin_sessions",{p_pass:p}).then(function(r){
+    if(r.ok){pass=p;U.ls("pn_admin",p);setMusic(true);code?openSession(code):showSessions(r)}
+    else $("login_err").textContent="Clave incorrecta";
+  }).catch(function(){$("login_err").textContent="No hay conexión con el servidor"});
+}
+function showSessions(r){
+  view("v_sessions");
+  (r?Promise.resolve(r):call("admin_sessions")).then(function(r){
+    if(!r.ok){pass="";U.ls("pn_admin",null);return view("v_login")}
+    var L=$("slist");L.innerHTML="";
+    r.sessions.forEach(function(s){var d=el("div","card");d.style.cssText="display:flex;align-items:center;gap:10px;padding:12px;cursor:pointer";
+      var t=el("div","");t.innerHTML="<b>"+U.esc(s.name)+"</b><div style='font-size:12px;opacity:.7'>"+U.esc(s.status)+" · "+s.counts.finished+"/"+s.counts.joined+" finalizados · "+new Date(s.created_at).toLocaleString("es-ES")+"</div>";d.appendChild(t);
+      d.onclick=function(){openSession(s.code)};L.appendChild(d)});
+  }).catch(function(){netErr()});
+}
+$("b_new").onclick=function(){
+  var set={countdown:+$("in_cd").value||10,gap_pos:+$("in_gp").value||4,gap_cc:0,gap_cat:+$("in_gc").value||6,anim:+$("in_an").value||1};delete set.gap_cc;
+  call("create_session",{p_name:$("in_name").value,p_settings:set}).then(function(r){if(r.ok)openSession(r.code);else U.toast("No se pudo crear: "+r.error)}).catch(netErr);
+};
+function openSession(c){code=c;U.ls("pn_session",c);history.replaceState(null,"","#"+c);lastStatus=null;results=null;cdFired=false;galaRunning=false;qrFor="";tick()}
+
+/* ---------- bucle principal ---------- */
+function tick(){
+  clearTimeout(tickT);if(!code||!pass)return;
+  if(busy){tickT=setTimeout(tick,500);return}
+  busy=true;
+  call("admin_state",{p_code:code}).then(function(r){
+    busy=false;
+    if(!r.ok){if(r.error==="bad_admin"){pass="";U.ls("pn_admin",null);return view("v_login")}if(r.error==="no_session"){return leave()}return netErr()}
+    S=r;offset=Date.parse(r.now)-Date.now();apply();tickT=setTimeout(tick,1500);
+  }).catch(function(){busy=false;if(!galaRunning)netErr();tickT=setTimeout(tick,3000)});
+}
+function elapsed(){return (Date.now()+offset-Date.parse(S.countdown_at))/1000}
+function apply(){
+  var st=S.status,c=S.counts;
+  if(galaRunning&&(st==="gala"||st==="ended"))return;
+  if(st==="open")return drawOpen();
+  if(st==="voting"){
+    if(S.all_done&&!cdFired){cdFired=true;call("begin_countdown",{p_code:code}).then(function(){tick()}).catch(function(){cdFired=false})}
+    return drawVoting();
+  }
+  cdFired=false;
+  if(st==="countdown")return drawCount();
+  if(st==="gala")return startGala();
+  if(st==="ended"){view("v_end");$("b_replay").onclick=function(){results=null;startGala(true)};return}
+  if(st==="cancelled")return view("v_cancel");
+}
+function chip(p,mode){
+  var ch=U.CHAR[p.char]||[p.char,p.char,1,"2/3"],d=el("div","pc"+(p.status==="finished"?" fin":p.status==="expelled"?" exp":""));
+  d.appendChild(U.faceAvatar(ch));var t=el("div","");t.appendChild(el("div","n",ch[1]));
+  var s=p.status==="finished"?"✓ Finalizado":p.status==="expelled"?"⛔ Expulsado"+(p.reason?" ("+p.reason+")":""):mode==="open"?"Conectado":"Votando · "+p.done+"/"+S.ncat;
+  t.appendChild(el("div","s",s));d.appendChild(t);
+  if(p.status!=="expelled"&&(S.status==="open"||S.status==="voting"||S.status==="countdown")){var x=el("button","x","Expulsar");x.type="button";
+    x.onclick=function(){confirmBox("¿Expulsar a "+ch[1]+"?","Perderá el acceso y no podrá volver a entrar con esta identidad. "+(p.status==="finished"?"Sus votos ya enviados quedarán excluidos del recuento.":"Sus votos parciales no se contarán.")+" Quedará registrado.",function(){call("expel",{p_code:code,p_char:p.char,p_reason:"expulsado por el organizador"}).then(function(r){if(!r.ok)U.toast("No se pudo expulsar: "+r.error);tick()}).catch(netErr)})};d.appendChild(x)}
+  return d;
+}
+function drawOpen(){
+  view("v_open");$("o_name").textContent=S.name.toUpperCase();
+  var url=new URL("index.html?s="+code,location.href).href;
+  if(qrFor!==url){qrFor=url;var q=qrcode(0,"M");q.addData(url);q.make();$("qrbox").innerHTML=q.createSvgTag({cellSize:8,margin:0,scalable:true});$("qrurl").textContent=url}
+  var act=S.participants.filter(function(p){return p.status!=="expelled"});
+  $("o_cnt").textContent=act.length;var L=$("o_list");L.innerHTML="";S.participants.forEach(function(p){L.appendChild(chip(p,"open"))});
+  $("b_close").disabled=act.length===0;
+  $("b_close").onclick=function(){confirmBox("¿Cerrar el acceso?","Ya no podrá entrar nadie más y el total quedará fijado en "+act.length+" participantes. Empezará la votación.",function(){call("close_access",{p_code:code}).then(function(r){if(!r.ok)U.toast("No se pudo cerrar: "+r.error);tick()}).catch(netErr)})};
+  document.querySelectorAll("[data-cancel]").forEach(function(b){b.onclick=cancelAsk});
+}
+function cancelAsk(){confirmBox("¿Cancelar la sesión?","La sesión se cerrará para todos y no se podrá reanudar. Los datos se conservan en el historial.",function(){call("cancel_session",{p_code:code}).then(function(){tick()}).catch(netErr)})}
+function drawVoting(){
+  view("v_voting");var c=S.counts;$("t_name").textContent=S.name.toUpperCase();
+  $("t_big").textContent=c.finished+" / "+c.joined;$("t_bar").style.width=(c.joined?c.finished*100/c.joined:0)+"%";
+  $("t_tot").textContent=c.joined;$("t_fin").textContent=c.finished;$("t_run").textContent=c.joined-c.finished;$("t_exp").textContent=c.expelled;
+  $("t_st").textContent=S.all_done?"COMPLETO":"VOTANDO";
+  var L=$("t_list");L.innerHTML="";S.participants.slice().sort(function(a,b){return (a.status==="expelled")-(b.status==="expelled")}).forEach(function(p){L.appendChild(chip(p,"voting"))});
+  $("b_force").onclick=function(){confirmBox("¿Cierre manual?","Quien todavía no haya finalizado quedará fuera y sus votos parciales no se contarán. Empezará la cuenta atrás de la gala.",function(){call("force_close",{p_code:code}).then(function(r){if(!r.ok)U.toast(r.error==="nobody_finished"?"Todavía no ha finalizado nadie":"No se pudo: "+r.error);tick()}).catch(netErr)})};
+  $("b_reopen").onclick=function(){confirmBox("¿Reabrir el acceso?","Volverá a mostrarse el QR y podrán entrar nuevos participantes. Los móviles que ya están dentro esperan a que vuelvas a cerrar.",function(){call("reopen_access",{p_code:code}).then(function(){tick()}).catch(netErr)})};
+  document.querySelectorAll("[data-cancel]").forEach(function(b){b.onclick=cancelAsk});
+}
+function drawCount(){
+  view("v_count");var rem=(S.settings.countdown||10)-elapsed();
+  $("cdnum").textContent=rem>0?Math.ceil(rem):"¡YA!";
+  $("b_abort").onclick=function(){call("abort_countdown",{p_code:code}).then(function(){cdFired=true;tick()})};
+  if(rem<=0&&!cdFired){cdFired=true;call("begin_gala",{p_code:code}).then(function(r){tick()}).catch(function(){cdFired=false})}
+  else if(rem>0){clearTimeout(tickT);tickT=setTimeout(tick,Math.min(1500,Math.max(200,(rem-Math.floor(rem))*1000+30)))}
+}
+
+/* ---------- GALA ---------- */
+function wait(ms){return new Promise(function(res){var t0=Date.now();(function s(){if(skip||Date.now()-t0>=ms)return res();setTimeout(s,60)})()})}
+$("gskip").onclick=function(){skip=true};document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")skip=true});
+function flash(){var f=$("flash");f.style.transition="none";f.style.opacity=.85;void f.offsetWidth;f.style.transition="opacity .8s";f.style.opacity=0}
+var parts=[],raf=0;
+function confetti(){
+  var cv=$("conf");cv.width=innerWidth;cv.height=innerHeight;var cx=cv.getContext("2d"),cols=["#ffc83a","#ff2fa0","#00e5ff","#fff","#ff9a3c"];
+  for(var i=0;i<220;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*300,y:innerHeight*.55,vx:(Math.random()-.5)*18,vy:-Math.random()*22-6,s:6+Math.random()*8,c:cols[i%5],r:Math.random()*6,vr:(Math.random()-.5)*.4,l:140+Math.random()*80});
+  if(raf)return;(function f(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(function(p){return p.l>0&&p.y<innerHeight+40});
+    parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.55;p.vx*=.99;p.r+=p.vr;p.l--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6);cx.restore()});
+    raf=parts.length?requestAnimationFrame(f):0;if(!raf)cx.clearRect(0,0,cv.width,cv.height)})()
+}
+function resCard(r,cat,rank,first){
+  var n=U.NOM[r.nom]||{titulo:r.titulo,ppl:[],mediaList:[]},d=el("div","res r"+rank);
+  d.appendChild(el("div","med",rank===1?"🥇":rank===2?"🥈":"🥉"));
+  var m=n.mediaList&&n.mediaList[0];
+  if(m){var mm=el("div","mm");if(m.type==="video"){var v=document.createElement("video");v.src=m.url;v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.setAttribute("playsinline","");mm.appendChild(v);var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}else{var im=document.createElement("img");im.src=m.url;im.alt="";mm.appendChild(im)}d.appendChild(mm)}
+  if(cat!=="evento"&&n.ppl&&n.ppl.length){var a=U.avatars(n.ppl);a.style.margin="1vh 0";d.appendChild(a)}
+  d.appendChild(el("div","t",r.titulo));
+  if(cat!=="evento"&&n.who&&n.who!==r.titulo)d.appendChild(el("div","w",n.who));
+  d.appendChild(el("div","pts",r.points+(r.points===1?" punto":" puntos")));
+  return d;
+}
+async function runCategory(c,i,set,total){
+  var A=set.anim||1,gp=(set.gap_pos||4)*1000,gc=(set.gap_cat||6)*1000;
+  skip=false;$("podium").style.display="none";$("podium").innerHTML="";$("gsus").textContent="";
+  $("gcat").textContent="CATEGORÍA "+(i+1)+" DE "+total;$("gtitle").style.display="";$("gtitle").textContent=c.title;
+  $("gtitle").style.animation="none";void $("gtitle").offsetWidth;$("gtitle").style.animation="";flash();
+  await wait(2600*A);
+  $("gsus").textContent="¿Quién se lleva el premio?";await wait(2400*A);if(!galaRunning)return;
+  var by={};c.ranking.forEach(function(r){(by[r.rank]=by[r.rank]||[]).push(r)});
+  var ranks=Object.keys(by).map(Number).sort(function(a,b){return b-a});
+  $("gsus").textContent="";
+  if(!ranks.length){$("gtitle").textContent=c.title;$("gsus").textContent="Sin votos válidos en esta categoría";await wait(gp);return}
+  $("gtitle").style.display="none";$("gcat").textContent=c.title.toUpperCase();
+  var pod=$("podium");pod.style.display="grid";
+  ranks.forEach(function(rk){var s=el("div","slot s"+rk);s.id="slot"+rk;s.appendChild(el("div","ph","?"));pod.appendChild(s)});
+  for(var k=0;k<ranks.length&&galaRunning;k++){
+    var rk=ranks[k];skip=false;await wait(700*A);var slot=$("slot"+rk);slot.innerHTML="";
+    by[rk].forEach(function(r){slot.appendChild(resCard(r,c.id,rk))});
+    if(rk===1){flash();confetti();await wait(Math.max(gp,5000))}else await wait(gp);
+  }
+  if(!galaRunning)return;skip=false;await wait(gc);
+}
+function startGala(replay){
+  if(galaRunning)return;galaRunning=true;
+  var go=function(r){
+    results=r;var set=r.settings||{},cats=r.categories,start=replay?0:(+U.ls("pn_gala_"+code)||0);
+    $("gala").classList.add("on");
+    (async function(){
+      for(var i=start;i<cats.length&&galaRunning;i++){U.ls("pn_gala_"+code,String(i));await runCategory(cats[i],i,set,cats.length)}
+      if(!galaRunning)return;
+      U.ls("pn_gala_"+code,null);
+      await end();
+    })();
+  };
+  var load=results?Promise.resolve(results):call("get_results",{p_code:code});
+  load.then(function(r){if(!r.ok){galaRunning=false;return U.toast("Resultados no disponibles: "+r.error)}go(r)}).catch(function(){galaRunning=false;netErr()});
+}
+async function end(){
+  $("podium").style.display="none";$("gcat").textContent="";$("gtitle").style.display="";$("gtitle").textContent="¡Fin de la gala!";$("gsus").textContent="Gracias por votar, Perlilla 🏆";flash();confetti();
+  await wait(7000);
+  try{await call("end_session",{p_code:code})}catch(e){}
+  galaRunning=false;$("gala").classList.remove("on");tick();
+}
+window.addEventListener("hashchange",function(){var h=location.hash.replace("#","");if(h&&h!==code&&pass)openSession(h)});
+
+/* ---------- arranque ---------- */
+if(pass&&U.configured()){U.rpc("admin_sessions",{p_pass:pass}).then(function(r){if(r.ok){code?openSession(code):showSessions(r)}else{pass="";view("v_login")}}).catch(function(){view("v_login")})}
+})();
+</script></body></html>

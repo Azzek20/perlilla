@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Premios Perlilla Negra · Votar</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body{overflow-x:hidden}
+.scr{display:none;min-height:100%;flex-direction:column;align-items:center;padding:22px 16px 40px}
+.scr.on{display:flex}
+.center{justify-content:center;text-align:center;gap:14px}
+h1.neon{font-size:clamp(30px,9vw,54px);line-height:1}
+.sub{opacity:.85;font-size:14px;line-height:1.45;max-width:520px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%;max-width:700px;margin-top:14px}
+.cg{position:relative;border:0;background:#000;padding:0;aspect-ratio:2/3;overflow:hidden;border-radius:8px;outline:2px solid rgba(255,255,255,.14)}
+.cg img{width:100%;height:100%;object-fit:cover;display:block}
+.cg span{position:absolute;left:0;right:0;bottom:0;padding:16px 4px 5px;font-size:12px;font-weight:900;text-transform:uppercase;font-style:italic;background:linear-gradient(transparent,#000d)}
+.cg.taken{opacity:.35;filter:grayscale(1);pointer-events:none}
+.cg.taken::after{content:"OCUPADO";position:absolute;top:8px;left:0;right:0;font-size:11px;font-weight:900;letter-spacing:.1em;background:#000a;padding:3px}
+.dots{display:flex;gap:6px;margin-top:6px}.dots i{width:10px;height:10px;border-radius:50%;background:var(--cyan);animation:b 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{50%{opacity:.2;transform:scale(.7)}}
+/* votación */
+#vote{padding:0;align-items:stretch}
+#vtop{position:sticky;top:0;z-index:10;background:rgba(18,6,42,.94);backdrop-filter:blur(8px);border-bottom:1px solid #fff2;padding:10px 14px 8px}
+#vtop .r{display:flex;align-items:center;gap:10px}
+#vtop .me{font-weight:900;font-style:italic;text-transform:uppercase}
+#vtop .st{margin-left:auto;font-size:11px;opacity:.85;text-align:right}
+#segs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;margin-top:8px}
+#segs button{height:10px;border:0;border-radius:3px;background:rgba(255,255,255,.16);padding:0}
+#segs button.ok{background:var(--gold)}#segs button.cur{outline:2px solid #fff;outline-offset:1px}
+#body{padding:16px 14px 110px;width:100%;max-width:640px;margin:0 auto}
+#ctitle{font-size:clamp(26px,7vw,40px);line-height:1}
+.rulebox{margin:10px 0 16px;font-size:13px;opacity:.9;line-height:1.5;background:#ffffff0f;border:1px solid #ffffff22;border-radius:10px;padding:10px 12px}
+.nm{display:flex;align-items:center;gap:10px;background:#ffffff0d;border:2px solid #ffffff22;border-radius:14px;padding:12px;margin-bottom:10px;transition:border-color .2s,background .2s}
+.nm.sel{border-color:var(--gold);background:rgba(255,200,58,.10)}
+.nm.blocked{opacity:.5;border-style:dashed}
+.nm .info{flex:1;min-width:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nm .tt{font-weight:800;font-size:16px;line-height:1.2;margin-top:6px}
+.nm .who{font-size:12px;opacity:.7;margin-top:3px}
+.nm .hint{font-size:11px;color:var(--gold);margin-top:6px;font-weight:700}
+.nm .lock{font-size:12px;color:var(--red);margin-top:6px;font-weight:700}
+.pts{display:flex;gap:6px;flex:none}
+.pts button{width:44px;height:44px;border-radius:50%;border:2px solid #ffffff44;background:#0006;font-weight:900;font-size:18px}
+.pts button.p3{--c:var(--gold)}.pts button.p2{--c:var(--silver)}.pts button.p1{--c:var(--bronze)}
+.pts button.on{background:var(--c);border-color:var(--c);color:#1a0b00;transform:scale(1.08);box-shadow:0 0 14px var(--c)}
+.pts button:disabled{opacity:.25}
+.nulo{width:100%;margin-top:6px;padding:15px;border-radius:14px;border:2px dashed #ffffff55;background:repeating-linear-gradient(45deg,#ffffff08,#ffffff08 8px,#00000022 8px,#00000022 16px);font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:14px}
+.nulo.on{border-style:solid;border-color:var(--red);background:rgba(255,77,109,.2)}
+#foot{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;gap:10px;justify-content:center;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#12062af0 30%)}
+#foot .btn{flex:1;max-width:240px}
+.sumrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:10px;background:#ffffff0d;margin-bottom:6px;font-size:14px;cursor:pointer}
+.sumrow b{margin-left:auto;font-size:12px}.sumrow.bad{border:1px solid var(--red)}.sumrow.good b{color:var(--ok)}
+#sync{position:fixed;top:6px;right:8px;font-size:11px;z-index:30;background:#000a;border-radius:10px;padding:3px 8px}
+#offline{display:none;position:fixed;top:0;left:0;right:0;z-index:40;background:var(--red);text-align:center;padding:6px;font-size:13px;font-weight:700}
+</style></head>
+<body>
+<div class="bgfx"></div><div id="offline">Sin conexión · tus votos se guardarán al volver</div><div id="sync"></div>
+
+<section class="scr center on" id="s_load"><h1 class="neon">Perlilla Negra</h1><div class="dots"><i></i><i></i><i></i></div></section>
+<section class="scr center" id="s_err"><h1 class="neon" id="e_t">Ups</h1><p class="sub" id="e_m"></p><button class="btn" id="e_b" style="display:none">Reintentar</button></section>
+
+<section class="scr" id="s_pick">
+  <div class="sub" style="letter-spacing:.35em;font-weight:700">PREMIOS PERLILLA NEGRA</div>
+  <h1 class="neon gtitle" style="margin-top:8px">¿Quién eres?</h1>
+  <p class="sub" style="margin-top:10px">Elige tu personaje. Solo podrás entrar con él desde este móvil.</p>
+  <div id="grid"></div>
+</section>
+
+<section class="scr center" id="s_lobby">
+  <img id="l_av" alt="" style="width:120px;height:160px;object-fit:cover;border-radius:12px;border:3px solid var(--gold)">
+  <h1 class="neon" id="l_n"></h1>
+  <p class="sub">¡Estás dentro! Espera a que el organizador cierre el acceso y empiece la votación.</p>
+  <div class="dots"><i></i><i></i><i></i></div>
+  <p class="sub" id="l_c"></p>
+</section>
+
+<section class="scr" id="vote">
+  <div id="vtop"><div class="r"><span id="v_av"></span><span class="me" id="v_n"></span><span class="st" id="v_p"></span></div><div id="segs"></div></div>
+  <div id="body"></div>
+  <div id="foot"><button class="btn" id="b_prev">‹ Atrás</button><button class="btn main" id="b_next">Siguiente ›</button></div>
+</section>
+
+<section class="scr center" id="s_done">
+  <div style="font-size:64px" id="d_i">✅</div><h1 class="neon" id="d_t"></h1><p class="sub" id="d_m"></p><p class="sub" id="d_c" style="opacity:.7"></p>
+</section>
+
+<div class="modal" id="m_pick"><div class="box"><h3 id="mp_t"></h3><p>Una vez dentro no podrás cambiar de personaje desde este móvil.</p><div class="row"><button class="btn" id="mp_no">No</button><button class="btn main" id="mp_si">Sí, soy yo</button></div></div></div>
+<div class="modal" id="m_fin"><div class="box"><h3>¿Finalizar tu votación?</h3><p><b>Esta acción es IRREVERSIBLE.</b> Tus votos se guardarán definitivamente y no podrás revisarlos, modificarlos ni volver a votar en esta sesión.</p><div class="row"><button class="btn" id="mf_no">Todavía no</button><button class="btn main" id="mf_si">Finalizar definitivamente</button></div></div></div>
+
+<script src="catalog.js"></script><script src="config.js"></script><script src="common.js"></script>
+<script>
+(function(){
+var U=PNU,$=U.$,el=U.el,PN=window.PN;
+var code=(new URLSearchParams(location.search)).get("s")||"";
+var KT="pn_tok_"+code,KC="pn_char_"+code;
+var token=U.ls(KT);if(!token||token.length<24){token=U.rnd(24);U.ls(KT,token)}
+var me=null,meP=null,bal={},dirty={},step=0,st=null,voteInit=false,pub=null,pollT=null,pickT=null,flushing=false,online=true,finishing=false,nextCtl=false;
+var NC=PN.CATS.length;
+function scr(id){["s_load","s_err","s_pick","s_lobby","vote","s_done"].forEach(function(x){$(x).classList.toggle("on",x===id)});window.scrollTo(0,0)}
+function fail(t,m,retry){$("e_t").textContent=t;$("e_m").textContent=m;$("e_b").style.display=retry?"inline-block":"none";$("e_b").onclick=function(){scr("s_load");boot()};scr("s_err");stopPoll()}
+function setOnline(v){online=v;$("offline").style.display=v?"none":"block"}
+function stopPoll(){clearInterval(pollT);pollT=null;clearInterval(pickT);pickT=null}
+
+/* ---------- arranque ---------- */
+function boot(){
+  if(!U.configured())return fail("Falta configurar","La web todavía no tiene los datos del servidor (config.js).");
+  if(!code)return fail("Escanea el QR","Abre esta página escaneando el código QR que aparece en la pantalla principal.");
+  Promise.all([U.rpc("session_public",{p_code:code}),U.rpc("catalog",{})]).then(function(a){
+    setOnline(true);pub=a[0];
+    if(!pub.ok)return fail("Sesión no encontrada","Este código no corresponde a ninguna sesión. Escanea de nuevo el QR.");
+    if(!catalogOk(a[1]))return fail("Versión desactualizada","Las nominaciones del servidor no coinciden con esta página. Avisa al organizador.");
+    if(pub.status==="cancelled")return fail("Sesión cancelada","El organizador ha cancelado esta sesión.");
+    var saved=U.ls(KC);
+    if(saved&&PN.P.some(function(p){return p[0]===saved}))return tryJoin(saved,true);
+    if(pub.status!=="open")return fail("Acceso cerrado","El organizador ya cerró el acceso a esta sesión, así que no se puede entrar.");
+    showPick();
+  }).catch(function(){setOnline(false);fail("Sin conexión","No he podido conectar con el servidor. Comprueba tu conexión.",true)});
+}
+function catalogOk(c){
+  try{var ids={};c.categories.forEach(function(k){k.nominees.forEach(function(n){ids[n.id]=n.implicados.slice().sort().join(",")})});
+    var cnt=0;for(var i=0;i<PN.CATS.length;i++){var k=PN.CATS[i];if(!c.categories[i]||c.categories[i].id!==k.id)return false;
+      for(var j=0;j<k.noms.length;j++){var n=k.noms[j];cnt++;if(ids[n.id]!==n.ppl.slice().sort().join(","))return false}}
+    return cnt===Object.keys(ids).length&&c.categories.length===PN.CATS.length}catch(e){return false}
+}
+
+/* ---------- elegir personaje ---------- */
+function showPick(){
+  scr("s_pick");drawPick();clearInterval(pickT);
+  pickT=setInterval(function(){U.rpc("session_public",{p_code:code}).then(function(r){setOnline(true);if(r.ok){pub=r;if(r.status!=="open"){clearInterval(pickT);fail("Acceso cerrado","El organizador ha cerrado el acceso mientras elegías.")}else drawPick()}}).catch(function(){setOnline(false)})},3000);
+}
+function drawPick(){
+  var g=$("grid");g.innerHTML="";var taken=pub.taken||[];
+  PN.P.forEach(function(p){var b=el("button","cg"+(taken.indexOf(p[0])>=0?" taken":""));b.type="button";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];b.appendChild(im);b.appendChild(el("span","",p[1]));
+    b.onclick=function(){$("mp_t").textContent="¿Eres "+p[1]+"?";$("m_pick").style.display="flex";$("mp_no").onclick=function(){$("m_pick").style.display="none"};$("mp_si").onclick=function(){$("m_pick").style.display="none";tryJoin(p[0],false)}};g.appendChild(b)})
+}
+function tryJoin(ch,auto){
+  U.rpc("join_session",{p_code:code,p_char:ch,p_token:token}).then(function(r){
+    setOnline(true);
+    if(r.ok){me=ch;meP=U.CHAR[ch];U.ls(KC,ch);clearInterval(pickT);startPoll();return}
+    if(r.error==="device_has_other")return tryJoin(r.char,true);
+    if(r.error==="expelled")return fail("Expulsado","El organizador te ha expulsado de esta sesión.");
+    if(r.error==="taken"){U.ls(KC,null);U.toast("Ese personaje ya lo está usando otro móvil");return pub&&pub.status==="open"?U.rpc("session_public",{p_code:code}).then(function(p){pub=p;showPick()}):fail("Personaje ocupado","Este personaje se usa en otro dispositivo.")}
+    if(r.error==="closed")return fail("Acceso cerrado","El organizador ya cerró el acceso a esta sesión.");
+    if(r.error==="cancelled")return fail("Sesión cancelada","El organizador ha cancelado esta sesión.");
+    fail("No se pudo entrar","Error: "+r.error,true);
+  }).catch(function(){setOnline(false);if(auto)fail("Sin conexión","No he podido conectar con el servidor.",true);else U.toast("Sin conexión, inténtalo de nuevo")});
+}
+
+/* ---------- sondeo del estado ---------- */
+function startPoll(){stopPoll();poll();pollT=setInterval(poll,2000)}
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&me)poll()});
+function poll(){
+  if(!me||finishing)return;
+  U.rpc("my_state",{p_code:code,p_char:me,p_token:token}).then(function(r){setOnline(true);st=r;render()}).catch(function(){setOnline(false)});
+  flush();
+}
+function render(){
+  var r=st;
+  if(r.ok===false){
+    if(r.error==="expelled"){stopPoll();return fail("Expulsado","El organizador te ha expulsado de esta sesión. Tus votos no se contarán.")}
+    if(r.error==="taken"){stopPoll();U.ls(KC,null);return fail("Sesión abierta en otro móvil","Este personaje se está usando desde otro dispositivo.")}
+    if(r.error==="not_joined"){stopPoll();U.ls(KC,null);return boot()}
+    return fail("Error","No se pudo cargar tu estado: "+r.error,true);
+  }
+  var cs=r.counts||{};
+  if(r.me==="finished"){showDone(r);return}
+  if(r.status==="open"){scr("s_lobby");$("l_av").src=U.src(meP);$("l_n").textContent=meP[1];$("l_c").textContent=cs.joined+" participante"+(cs.joined===1?"":"s")+" conectado"+(cs.joined===1?"":"s");return}
+  if(r.status==="voting"){
+    var need=false;
+    if(!voteInit){voteInit=true;need=true;bal={};var b=r.ballots||{};Object.keys(b).forEach(function(k){bal[k]=b[k].kind==="null"?{k:"null",n:[null,null,null]}:{k:"points",n:[b[k].n1,b[k].n2,b[k].n3]}});
+      step=0;for(var i=0;i<NC;i++){if(!complete(PN.CATS[i])){step=i;break}step=NC}
+      $("v_av").innerHTML="";$("v_av").appendChild(U.faceAvatar(meP));$("v_n").textContent=meP[1]}
+    if(need||!$("vote").classList.contains("on")){scr("vote");draw()}
+    $("v_p").textContent="Votos realizados "+cs.finished+" / "+cs.joined;return}
+  if(r.status==="cancelled"){stopPoll();return fail("Sesión cancelada","El organizador ha cancelado esta sesión.")}
+  scr("s_done");$("d_i").textContent="⏹️";$("d_t").textContent="Votación cerrada";$("d_m").textContent="El organizador cerró la votación antes de que finalizaras, así que tus votos no se contarán.";$("d_c").textContent="";
+}
+function showDone(r){
+  scr("s_done");var s=r.status,cs=r.counts||{};
+  $("d_i").textContent=s==="gala"||s==="ended"?"🏆":"✅";
+  $("d_t").textContent=s==="gala"||s==="ended"?"¡Mira la pantalla!":"¡Votos enviados, "+meP[1]+"!";
+  $("d_m").textContent=s==="voting"?"Tu votación es definitiva y ya no se puede cambiar. Espera a que terminen los demás.":s==="countdown"?"Todos han terminado. ¡Empieza la cuenta atrás en la pantalla principal!":s==="gala"?"La gala de resultados está en marcha en la pantalla principal.":s==="ended"?"La gala ha terminado. ¡Gracias por votar!":"Tu votación es definitiva.";
+  $("d_c").textContent=cs.finished+" de "+cs.joined+" han finalizado";
+}
+
+/* ---------- reglas de puntos ---------- */
+function validNoms(c){return c.noms.filter(function(n){return n.ppl.indexOf(me)<0})}
+function complete(c){var b=bal[c.id];return validNoms(c).length===0||!!(b&&(b.k==="null"||b.n[0]))}
+function setPoint(c,nom,slot,maxP){ // slot 0,1,2 = 3,2,1 puntos. Siempre queda ordenado y sin huecos.
+  var cur=bal[c.id]&&bal[c.id].k==="points"?bal[c.id].n.filter(Boolean):[];
+  if(cur[slot]===nom){cur.splice(slot,1)}
+  else{var i=cur.indexOf(nom);if(i>=0)cur.splice(i,1);cur.splice(Math.min(slot,cur.length),0,nom);cur=cur.slice(0,maxP)}
+  if(!cur.length)delete bal[c.id];else{while(cur.length<3)cur.push(null);bal[c.id]={k:"points",n:cur}}
+  markDirty(c.id);draw(true);
+}
+function toggleNull(c){var b=bal[c.id];if(b&&b.k==="null")delete bal[c.id];else bal[c.id]={k:"null",n:[null,null,null]};markDirty(c.id);draw(true)}
+
+/* ---------- guardado en el servidor (con reintentos) ---------- */
+var flushT=null;
+function markDirty(cid){dirty[cid]=1;$("sync").textContent="⏳ guardando…";clearTimeout(flushT);flushT=setTimeout(flush,350)}
+function flush(){
+  if(flushing)return Promise.resolve();var ids=Object.keys(dirty);if(!ids.length){$("sync").textContent=voteInit?"✓ guardado":"";return Promise.resolve()}
+  flushing=true;
+  return ids.reduce(function(p,cid){return p.then(function(){
+    var b=bal[cid];delete dirty[cid];
+    var a={p_code:code,p_char:me,p_token:token,p_cat:cid,p_first:b&&b.k==="points"?b.n[0]:null,p_second:b&&b.k==="points"?b.n[1]:null,p_third:b&&b.k==="points"?b.n[2]:null,p_null:!!(b&&b.k==="null")};
+    return U.rpc("save_ballot",a).then(function(r){setOnline(true);
+      if(!r.ok){U.toast("El servidor rechazó ese voto ("+r.error+"). Recargo tus votos.");voteInit=false;st=null;poll()}
+    }).catch(function(){dirty[cid]=1;setOnline(false)});
+  })},Promise.resolve()).then(function(){flushing=false;$("sync").textContent=Object.keys(dirty).length?"⚠ sin guardar":"✓ guardado"},function(){flushing=false});
+}
+setInterval(function(){if(Object.keys(dirty).length)flush()},2500);
+function sendNow(){ // al cerrar o ocultar la pestaña: se envía lo pendiente sin esperar
+  if(!me)return;Object.keys(dirty).forEach(function(cid){var b=bal[cid];
+    U.rpc("save_ballot",{p_code:code,p_char:me,p_token:token,p_cat:cid,p_first:b&&b.k==="points"?b.n[0]:null,p_second:b&&b.k==="points"?b.n[1]:null,p_third:b&&b.k==="points"?b.n[2]:null,p_null:!!(b&&b.k==="null")},8000,true).then(function(r){if(r&&r.ok)delete dirty[cid]}).catch(function(){})});
+}
+window.addEventListener("pagehide",sendNow);document.addEventListener("visibilitychange",function(){if(document.hidden)sendNow()});
+
+/* ---------- pintar la votación ---------- */
+function draw(keepScroll){
+  var y=window.scrollY;var body=$("body");body.innerHTML="";
+  var done=0;PN.CATS.forEach(function(c){if(complete(c))done++});
+  var sg=$("segs");sg.innerHTML="";
+  PN.CATS.forEach(function(c,i){var b=el("button",(complete(c)?"ok ":"")+(i===step?"cur":""));b.type="button";b.setAttribute("aria-label",c.title);b.onclick=function(){step=i;draw()};sg.appendChild(b)});
+  var tail=el("button",step===NC?"cur":"");tail.type="button";tail.onclick=function(){step=NC;draw()};sg.appendChild(tail);
+  $("b_prev").disabled=step===0;
+  if(step===NC){drawSummary(body,done);$("b_next").textContent="Revisar";$("b_next").disabled=true;$("b_next").style.display="none";return}
+  $("b_next").style.display="";$("b_next").disabled=false;$("b_next").textContent=step===NC-1?"Resumen ›":"Siguiente ›";
+  var c=PN.CATS[step];
+  var h=el("div","gtitle",c.title);h.id="ctitle";body.appendChild(h);
+  var cnt=el("div","sub","Categoría "+(step+1)+" de "+NC+" · "+done+" completadas");cnt.style.margin="6px 0";body.appendChild(cnt);
+  var valid=validNoms(c).length,maxP=Math.min(3,valid),b=bal[c.id];
+  var rb=el("div","rulebox");
+  rb.innerHTML=valid===0?"🔒 <b>Estás implicado en todas las nominaciones de esta categoría.</b> Puedes continuar sin asignar puntos.":
+    "Reparte hasta <b>"+maxP+"</b> "+(maxP===1?"voto":"votos")+": <b style='color:var(--gold)'>3</b> a tu favorita, <b style='color:var(--silver)'>2</b> a la segunda y <b style='color:var(--bronze)'>1</b> a la tercera. No es obligatorio usarlos todos"+(valid<3?" (solo tienes "+valid+" nominaciones válidas)":"")+". Mantén pulsada una nominación para ver su foto, vídeo o historia.";
+  body.appendChild(rb);
+  c.noms.forEach(function(n){
+    var blocked=n.ppl.indexOf(me)>=0,slot=b&&b.k==="points"?b.n.indexOf(n.id):-1,hasM=n.mediaList&&n.mediaList.length,hasD=!!n.descripcion;
+    var d=el("div","nm"+(blocked?" blocked":"")+(slot>=0?" sel":""));
+    var info=el("div","info");if(n.ppl.length)info.appendChild(U.avatars(n.ppl));
+    info.appendChild(el("div","tt",n.titulo));if(n.who&&n.who!==n.titulo)info.appendChild(el("div","who",n.who));
+    if(blocked)info.appendChild(el("div","lock","🔒 Estás implicado: no puedes votarla"));
+    else if(hasM||hasD){var ty=hasM?n.mediaList[0].type:"text";info.appendChild(el("div","hint",(ty==="video"?"🎬":ty==="image"?"📷":"📝")+" Mantén pulsado para ver"))}
+    U.bindHold(info,null,function(){U.openViewer(n)},(hasM||hasD));
+    d.appendChild(info);
+    if(!blocked){var pts=el("div","pts");
+      [3,2,1].forEach(function(p,s){var bt=el("button","p"+p+(slot===s?" on":""),String(p));bt.type="button";bt.setAttribute("aria-label",p+" puntos para "+n.titulo);
+        var base=(b&&b.k==="points"?b.n.filter(Boolean):[]).filter(function(x){return x!==n.id});
+        bt.disabled=!(slot===s||(s<=base.length&&s<maxP));
+        bt.onclick=function(){setPoint(c,n.id,s,maxP)};pts.appendChild(bt)});d.appendChild(pts)}
+    body.appendChild(d)});
+  if(valid>0){var nb=el("button","nulo"+(b&&b.k==="null"?" on":""),b&&b.k==="null"?"🚫 Voto nulo marcado (toca para quitarlo)":"🚫 Voto nulo en esta categoría");nb.type="button";nb.onclick=function(){toggleNull(c)};body.appendChild(nb);
+    var nh=el("div","sub","El voto nulo no suma puntos a nadie y se cuenta aparte. Si lo eliges, se quitan los puntos que hubieras dado aquí.");nh.style.cssText="margin-top:8px;font-size:12px;opacity:.65";body.appendChild(nh)}
+  if(keepScroll)window.scrollTo(0,y);else window.scrollTo(0,0);
+}
+function drawSummary(body,done){
+  var h=el("div","gtitle","Resumen");h.id="ctitle";body.appendChild(h);
+  body.appendChild(el("div","sub","Has completado "+done+" de "+NC+" categorías."));body.lastChild.style.margin="6px 0 14px";
+  PN.CATS.forEach(function(c,i){var ok=complete(c),b=bal[c.id];
+    var txt=b&&b.k==="null"?"🚫 voto nulo":b&&b.n[0]?b.n.filter(Boolean).map(function(id,k){return ["🥇","🥈","🥉"][k]+" "+U.NOM[id].titulo}).join(" · "):validNoms(c).length===0?"sin nominaciones válidas":"pendiente";
+    var r=el("div","sumrow "+(ok?"good":"bad"));r.appendChild(el("span","",(i+1)+". "+c.title));var s=el("b","",ok?"✓":"✗ falta");r.appendChild(s);
+    var sub=el("div","sub",txt);sub.style.cssText="width:100%;font-size:11px;opacity:.7;margin-top:-2px";r.style.flexWrap="wrap";r.appendChild(sub);
+    r.onclick=function(){step=i;draw()};body.appendChild(r)});
+  var f=el("button","btn main","Finalizar votación");f.type="button";f.style.cssText="width:100%;margin-top:16px";f.disabled=done<NC;
+  f.onclick=function(){$("m_fin").style.display="flex"};body.appendChild(f);
+  if(done<NC){var t=el("div","sub","Completa todas las categorías para poder finalizar.");t.style.cssText="margin-top:8px;text-align:center";body.appendChild(t)}
+}
+$("b_prev").onclick=function(){if(step>0){step--;draw()}};
+$("b_next").onclick=function(){if(step<NC){step++;draw()}};
+$("mf_no").onclick=function(){$("m_fin").style.display="none"};
+$("mf_si").onclick=function(){
+  $("m_fin").style.display="none";finishing=true;$("mf_si").disabled=true;
+  var wait=function(n){return flush().then(function(){if(Object.keys(dirty).length&&n>0)return U.sleep(700).then(function(){return wait(n-1)})})};
+  wait(6).then(function(){
+    if(Object.keys(dirty).length){finishing=false;$("mf_si").disabled=false;return U.toast("No hay conexión: aún no se han guardado todos tus votos")}
+    return U.rpc("finish_vote",{p_code:code,p_char:me,p_token:token}).then(function(r){
+      finishing=false;$("mf_si").disabled=false;
+      if(r.ok){st=null;poll();return}
+      if(r.error==="incomplete"){var i=PN.CATS.findIndex(function(c){return c.id===r.missing[0]});if(i>=0)step=i;draw();return U.toast("Te falta completar alguna categoría")}
+      U.toast("No se pudo finalizar: "+r.error);poll();
+    }).catch(function(){finishing=false;$("mf_si").disabled=false;U.toast("Sin conexión. No se ha finalizado; inténtalo de nuevo.")});
+  });
+};
+boot();
+})();
+</script></body></html>
