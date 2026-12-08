@@ -418,7 +418,7 @@ var SFX=(function(){
   function ended(n){var g=gen;return new Promise(function(res){var t0=performance.now();
     (function chk(){if(skip||g!==gen||!cur||cur.n!==n||cur.done||(performance.now()-t0)/1000>cur.dur+1.5)return res();setTimeout(chk,60)})()})}
   document.addEventListener("pointerdown",function(e){if(!(e.target&&e.target.id==="sg_off"))unlock()},true);document.addEventListener("keydown",function(){unlock()},true);
-  return{mute:function(v){muted=v;if(v)stopAll()},unlock:unlock,load:load,stopAll:stopAll,play:play,fadeOut:fadeOut,until:until,ended:ended,ok:running};
+  return{has:function(n){return !!buf[n]},isMuted:function(){return muted},mute:function(v){muted=v;if(v)stopAll()},unlock:unlock,load:load,stopAll:stopAll,play:play,fadeOut:fadeOut,until:until,ended:ended,ok:running};
 })();
 SFX.load();
 function ensureSound(msg){
@@ -454,7 +454,7 @@ var galaFX=FX("conf"),introFX=FX("iconf");
 var introRun=0,introRunning=false,introSkip=false;
 function iwait(ms,tok){return new Promise(function(res){var t0=Date.now();(function s(){if(introSkip||tok!==introRun||Date.now()-t0>=ms)return res();setTimeout(s,50)})()})}
 function flashI(){var f=$("iflash");f.style.transition="none";f.style.opacity=.9;void f.offsetWidth;f.style.transition="opacity .9s";f.style.opacity=0}
-function abortIntro(){introRun++;introRunning=false;introSkip=false;$("intro").classList.remove("on");introFX.clear()}
+function abortIntro(){paradeMusic(false);introRun++;introRunning=false;introSkip=false;$("intro").classList.remove("on");introFX.clear()}
 $("i_skip").onclick=function(){if(!introRunning)return;introSkip=true;skip=true;SFX.stopAll()};
 $("b_intro").onclick=function(){if(!introRunning&&S&&S.status==="open")runIntro()};
 async function showChar(p,k,n,tok){
@@ -478,6 +478,22 @@ var RULES=[
  ["b","n_b6",4.3,"Tenéis que votar siempre con cabeza, para que no haya tongos."],
  ["a","n_a6",2.1,"Espero que lo pasemos muy bien."],
  ["a","n_a7",4.0,"Que no haya trampas, que no haya tongos, y espero que os guste a todos."]];
+var vEl=null;
+function voice(n,dur,tok){
+  if(SFX.has(n)){SFX.play(n);return Promise.race([SFX.ended(n),iwait(dur*1000+500,tok)])}
+  if(SFX.isMuted())return iwait(dur*1000+500,tok);
+  SFX.stopAll();
+  return new Promise(function(res){var a=new Audio("media/voz/"+n+".mp3");vEl=a;var done=false;function fin(){if(done)return;done=true;try{a.pause()}catch(e){}res()}
+    a.onended=fin;a.onerror=fin;var p=a.play();if(p&&p.catch)p.catch(fin);
+    var t0=Date.now();(function s(){if(done)return;if(introSkip||tok!==introRun||Date.now()-t0>dur*1000+3000){fin();return}setTimeout(s,60)})()});
+}
+var parade=null;
+function paradeMusic(on){
+  if(!on){if(parade){var a=parade,i=0,v=a.volume;var t=setInterval(function(){i++;try{a.volume=Math.max(0,v*(1-i/12))}catch(e){}if(i>=12){clearInterval(t);try{a.pause()}catch(e){}}},50);parade=null}return}
+  if(SFX.isMuted())return;
+  try{parade=new Audio("media/desfile.mp3");parade.volume=0;var a2=parade,pr=a2.play();if(pr&&pr.catch)pr.catch(function(){});
+    var i=0,t=setInterval(function(){i++;try{a2.volume=Math.min(.85,i*.85/20)}catch(e){}if(i>=20)clearInterval(t)},50)}catch(e){}
+}
 async function runRules(tok){
   var R=$("i_rules"),P=PN.P;
   ["azzek","alberto"].forEach(function(k){var p=P.filter(function(x){return x[0]===k})[0],f=$("rf_"+k);f.innerHTML="";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];f.appendChild(im)});
@@ -487,12 +503,11 @@ async function runRules(tok){
     var L=RULES[i],who=L[0]==="a"?"azzek":"alberto";
     $("rc_azzek").classList.toggle("talk",who==="azzek");$("rc_alberto").classList.toggle("talk",who==="alberto");
     $("r_who").textContent=who==="azzek"?"AZZEK":"ALBERTO";$("r_tx").textContent=L[3];
-    SFX.play(L[1]);
-    await Promise.race([SFX.ended(L[1]),iwait(L[2]*1000+500,tok)]);
+    await voice(L[1],L[2],tok);
     $("rc_azzek").classList.remove("talk");$("rc_alberto").classList.remove("talk");
     await iwait(i===RULES.length-1?600:380,tok);
   }
-  SFX.stopAll();R.style.display="none";
+  SFX.stopAll();try{vEl&&vEl.pause()}catch(e){}R.style.display="none";
 }
 async function runIntro(){
   if(introRunning)return;introRunning=true;introSkip=false;skip=false;var tok=++introRun,P=PN.P,I=$("intro");
@@ -507,8 +522,10 @@ async function runIntro(){
   if(alive()){$("i_title").classList.add("out");await iwait(650,tok)}
   $("i_title").style.display="none";
   /* 2 · desfile: cada personaje tiene su momento */
-  if(alive())bgmTo(.4,900);
+  if(alive())bgmTo(.04,600);
+  paradeMusic(true);
   for(var k=0;k<P.length&&alive();k++)await showChar(P[k],k,P.length,tok);
+  paradeMusic(false);
   /* 3 · transición antes del QR */
   if(alive()){
     bgmTo(.06,300);$("i_stage").innerHTML="";$("i_wall").innerHTML="";var g=$("i_grid");g.innerHTML="";
