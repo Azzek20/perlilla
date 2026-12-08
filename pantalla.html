@@ -99,7 +99,7 @@ input,select{font:inherit;color:#fff;background:#0008;border:1px solid #fff4;bor
 #i_title .i2{font-size:clamp(46px,11vw,180px);line-height:.95;animation:pop 1s .25s cubic-bezier(.2,1.4,.3,1) both}
 #i_title .i3{font-size:clamp(20px,4vw,64px);letter-spacing:.4em;font-weight:900;color:var(--gold);animation:pop .8s .7s cubic-bezier(.2,1.4,.3,1) both}
 @keyframes outUp{to{transform:translateY(-30vh) scale(.8);opacity:0}}
-#i_stage{position:absolute;inset:0 0 14vh 0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#i_stage{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .icard{position:absolute;display:flex;flex-direction:column;align-items:center;gap:1.2vh;text-align:center}
 .icard .iframe{height:56vh;max-width:90vw;border-radius:22px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 0 60px #ffc83a88,0 20px 60px #0009;background:#000}
 .icard .iframe img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
@@ -115,6 +115,22 @@ input,select{font:inherit;color:#fff;background:#0008;border:1px solid #fff4;bor
 @keyframes byeA{to{transform:translateY(-8vh) scale(.9);opacity:0}}
 #i_wall{position:absolute;left:0;right:0;bottom:2vh;display:flex;flex-wrap:wrap;gap:.6vh .5vw;justify-content:center;z-index:4;padding:0 4vw}
 #i_wall .av{width:min(8vh,5.4vw);height:min(8vh,5.4vw);animation:pop .4s cubic-bezier(.2,1.5,.3,1) both;border-color:var(--gold)}
+#i_rules{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;z-index:6;background:radial-gradient(120% 90% at 50% 25%,#4a1070,#12042a 60%,#06010f)}
+#i_rules .rt{font-size:clamp(14px,1.8vw,26px);letter-spacing:.45em;font-weight:900;color:var(--gold)}
+#i_rules .chs{display:flex;gap:min(12vw,200px);align-items:flex-end;justify-content:center}
+.rch{display:flex;flex-direction:column;align-items:center;gap:1vh;filter:brightness(.5) saturate(.65);transform:scale(.92);transition:filter .3s,transform .3s}
+.rch .rf{height:min(40vh,46vw*1.5);aspect-ratio:2/3;border:3px solid rgba(255,255,255,.35);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 14px 40px #000a;transform-origin:50% 100%}
+.rch .rf img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.rch .rn{font-size:clamp(22px,3.4vw,54px);font-weight:900;font-style:italic;text-shadow:3px 3px 0 var(--pink),-2px -1px 0 var(--cyan)}
+.rch .eq{display:flex;gap:4px;height:18px;align-items:flex-end}.rch .eq i{display:block;width:6px;height:4px;background:var(--gold);border-radius:2px}
+.rch.talk{filter:none;transform:scale(1.03)}
+.rch.talk .rf{border-color:var(--gold);box-shadow:0 0 50px #ffc83acc,0 14px 40px #000a;animation:rtalk .5s ease-in-out infinite}
+.rch.talk .eq i{animation:req .4s ease-in-out infinite alternate}.rch.talk .eq i:nth-child(2){animation-delay:.1s}.rch.talk .eq i:nth-child(3){animation-delay:.2s}.rch.talk .eq i:nth-child(4){animation-delay:.05s}.rch.talk .eq i:nth-child(5){animation-delay:.15s}
+@keyframes rtalk{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-1.2vh) rotate(.6deg)}}
+@keyframes req{from{height:4px}to{height:18px}}
+#i_rules .sub{width:min(1100px,92vw);min-height:15vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;padding:1.6vh 2vw;border-radius:18px;background:#000b;border:2px solid #ffffff33;text-align:center}
+#i_rules .sub .w{font-size:clamp(13px,1.5vw,22px);font-weight:900;letter-spacing:.3em;color:var(--gold)}
+#i_rules .sub .tx{font-size:clamp(18px,2.5vw,38px);font-weight:800;line-height:1.25}
 #i_end{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:3vh;z-index:5;background:radial-gradient(120% 90% at 50% 30%,#3d0e5e,#08021a)}
 #i_end .grid{display:flex;flex-wrap:wrap;gap:1.6vh 1.2vw;justify-content:center;max-width:88vw}
 #i_end .grid .av{width:min(12vh,8vw);height:min(12vh,8vw);border-color:var(--gold);animation:pop .5s both}
@@ -224,6 +240,10 @@ input,select{font:inherit;color:#fff;background:#0008;border:1px solid #fff4;bor
   <div id="i_title"><div class="i1 neon">¡BIENVENIDOS A LOS</div><div class="i2 gtitle">PERLILLA 2026!</div><div class="i3">8.ª EDICIÓN</div></div>
   <div id="i_stage"></div><div id="i_wall"></div>
   <div id="i_end"><div class="grid" id="i_grid"></div><div class="tt neon" id="i_tt">¡TODOS LOS PERLILLA ESTÁN AQUÍ!</div><div class="ss">PREPÁRATE PARA VOTAR</div></div>
+  <div id="i_rules"><div class="rt">NORMAS DE LA GALA</div><div class="chs">
+    <div class="rch" id="rc_azzek"><div class="rf" id="rf_azzek"></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="rn">AZZEK</div></div>
+    <div class="rch" id="rc_alberto"><div class="rf" id="rf_alberto"></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="rn">ALBERTO</div></div>
+  </div><div class="sub"><div class="w" id="r_who"></div><div class="tx" id="r_tx"></div></div></div>
   <button class="pill" id="i_skip" type="button">Saltar introducción ▸</button></div>
 
 <!-- activar sonido -->
@@ -357,12 +377,12 @@ var HIT={roll_3:2.6,roll_2:3.0,roll_1:4.2,roll_a3:6.0,roll_a2:7.0,roll_a1:9.0,we
 var SFX=(function(){
   /* Web Audio: los sonidos se descargan y decodifican de antemano y se programan con el reloj de audio, así que
      arrancan al instante y el golpe final de cada redoble cae justo en el segundo que se espera. Solo puede sonar UNO a la vez. */
-  var NAMES=["roll_3","roll_2","roll_1","roll_a3","roll_a2","roll_a1","epic_win","epic_awards","welcome","transition","awards_intro"],buf={},ctx=null,gen=0,cur=null,loading=null,fadeT=null,muted=false;
+  var NAMES=["roll_3","roll_2","roll_1","roll_a3","roll_a2","roll_a1","epic_win","epic_awards","welcome","transition","awards_intro","n_a1","n_a2","n_a3","n_a4","n_a5","n_a6","n_a7","n_b1","n_b2","n_b3","n_b4","n_b5","n_b6"],buf={},ctx=null,gen=0,cur=null,loading=null,fadeT=null,muted=false;
   var LOG=window.__SFX_LOG||null;
   function getCtx(){if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(C){try{ctx=new C()}catch(e){ctx=null}}}return ctx}
   function load(){
     if(loading)return loading;var c=getCtx();if(!c)return Promise.resolve();
-    loading=Promise.all(NAMES.map(function(n){return fetch("sfx/"+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
+    loading=Promise.all(NAMES.map(function(n){return fetch((n.indexOf("n_")===0?"media/voz/":"sfx/")+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
       .then(function(ab){return new Promise(function(res,rej){var p=c.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})}).then(function(b){buf[n]=b}).catch(function(){})}));
     return loading;
   }
@@ -440,14 +460,44 @@ $("b_intro").onclick=function(){if(!introRunning&&S&&S.status==="open")runIntro(
 async function showChar(p,k,n,tok){
   var w=el("div","icard "+["fl","fr","fz"][k%3]),fr=el("div","iframe");fr.style.aspectRatio=p[3];
   var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];fr.appendChild(im);w.appendChild(fr);
-  w.appendChild(el("div","iname",p[1].toUpperCase()));w.appendChild(el("div","irole","PERLILLA 2026 · "+U.pad(k+1)+" / "+n));
-  $("i_stage").appendChild(w);var mini=U.faceAvatar(p);$("i_wall").appendChild(mini);
+  w.appendChild(el("div","iname",p[1].toUpperCase()));
+  $("i_stage").appendChild(w);
   await iwait(1450,tok);w.classList.add("bye");await iwait(260,tok);w.remove();
+}
+var RULES=[
+ ["a","n_a1",6.8,"¡Muy buenas, chavales! ¿Qué pasa? Bienvenidos a los Premios Perlilla Awards. Estamos en la octava edición."],
+ ["b","n_b1",6.4,"Tenéis que escanear el QR, elegir vuestro personaje y esperar a que empiece la gala."],
+ ["a","n_a2",8.6,"Hay 19 categorías. En cada una elegís tres nominados: el primero se llevará tres puntos, el segundo dos puntos y el tercero un punto."],
+ ["b","n_b2",4.3,"No podéis votar a vosotros mismos, ni nada de lo que salga ahí."],
+ ["b","n_b3",3.4,"Si alguna categoría no os convence, podéis hacer voto nulo."],
+ ["a","n_a3",2.8,"Cuando lo tengáis claro, pulsáis «Finalizar»."],
+ ["a","n_a4",3.0,"Ojo, tened cuidado, porque luego no se podrá cambiar."],
+ ["b","n_b4",5.0,"Si alguno hace trampa… ¡ah! Nos lo cargamos y lo pulsamos."],
+ ["b","n_b5",1.8,"Aquí sí hay dictadura."],
+ ["a","n_a5",7.0,"Al acabar todo habrá una cuenta atrás y empieza la gala: tercer puesto, segundo y primero."],
+ ["b","n_b6",4.3,"Tenéis que votar siempre con cabeza, para que no haya tongos."],
+ ["a","n_a6",2.1,"Espero que lo pasemos muy bien."],
+ ["a","n_a7",4.0,"Que no haya trampas, que no haya tongos, y espero que os guste a todos."]];
+async function runRules(tok){
+  var R=$("i_rules"),P=PN.P;
+  ["azzek","alberto"].forEach(function(k){var p=P.filter(function(x){return x[0]===k})[0],f=$("rf_"+k);f.innerHTML="";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];f.appendChild(im)});
+  $("rc_azzek").classList.remove("talk");$("rc_alberto").classList.remove("talk");$("r_who").textContent="";$("r_tx").textContent="";
+  R.style.display="flex";bgmTo(.04,500);await iwait(700,tok);
+  for(var i=0;i<RULES.length&&tok===introRun&&!introSkip;i++){
+    var L=RULES[i],who=L[0]==="a"?"azzek":"alberto";
+    $("rc_azzek").classList.toggle("talk",who==="azzek");$("rc_alberto").classList.toggle("talk",who==="alberto");
+    $("r_who").textContent=who==="azzek"?"AZZEK":"ALBERTO";$("r_tx").textContent=L[3];
+    SFX.play(L[1]);
+    await Promise.race([SFX.ended(L[1]),iwait(L[2]*1000+500,tok)]);
+    $("rc_azzek").classList.remove("talk");$("rc_alberto").classList.remove("talk");
+    await iwait(i===RULES.length-1?600:380,tok);
+  }
+  SFX.stopAll();R.style.display="none";
 }
 async function runIntro(){
   if(introRunning)return;introRunning=true;introSkip=false;skip=false;var tok=++introRun,P=PN.P,I=$("intro");
   function alive(){return tok===introRun&&!introSkip}
-  I.classList.add("on");$("i_title").style.display="none";$("i_title").classList.remove("out");$("i_stage").innerHTML="";$("i_wall").innerHTML="";$("i_end").style.display="none";$("i_pre").classList.remove("on");
+  I.classList.add("on");$("i_title").style.display="none";$("i_title").classList.remove("out");$("i_stage").innerHTML="";$("i_wall").innerHTML="";$("i_end").style.display="none";$("i_rules").style.display="none";$("i_pre").classList.remove("on");
   P.forEach(function(p){var im=new Image();im.src=U.src(p)});
   await ensureSound("Activa el sonido para la introducción");
   if(tok!==introRun)return;
@@ -455,6 +505,7 @@ async function runIntro(){
   if(alive()){bgmTo(.06,300);SFX.play("welcome");$("i_pre").classList.add("on");await SFX.until("welcome",HIT.welcome)}
   if(alive()){flashI();$("i_pre").classList.remove("on");$("i_title").style.display="flex";introFX.confetti();await iwait(5200,tok)}
   if(alive()){$("i_title").classList.add("out");await iwait(650,tok)}
+  $("i_title").style.display="none";
   /* 2 · desfile: cada personaje tiene su momento */
   if(alive())bgmTo(.4,900);
   for(var k=0;k<P.length&&alive();k++)await showChar(P[k],k,P.length,tok);
@@ -465,6 +516,9 @@ async function runIntro(){
     $("i_end").style.display="flex";SFX.play("transition");await SFX.until("transition",HIT.transition);
     if(alive()){flashI();introFX.confetti(160);await iwait(3600,tok)}
   }
+  /* 4 · normas habladas por Azzek y Alberto, antes del QR */
+  if(alive()){$("i_end").style.display="none";await runRules(tok)}
+  $("i_rules").style.display="none";
   if(tok!==introRun)return;
   SFX.stopAll();skip=false;introRunning=false;introSkip=false;I.classList.remove("on");$("i_end").style.display="none";introFX.clear();
   U.ls("pn_intro_"+code,"1");bgmTo(.5,900);
