@@ -27,12 +27,14 @@ h1.neon{font-size:clamp(30px,9vw,54px);line-height:1}
 .bigp .go{font-size:clamp(15px,4.4vw,24px);letter-spacing:.22em;font-weight:900;color:var(--gold);text-align:center;animation:pl 1s infinite alternate}
 #bp_go{overflow:hidden;background:#000}
 #bp_go .zl{position:absolute;inset:0;overflow:hidden}
+#bp_go .zl video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #bp_go .zl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;will-change:transform,opacity,filter;animation:zjump var(--zd,1.5s) cubic-bezier(.5,0,.25,1) var(--zs,0s) both}
 #bp_go .zl img.last{animation-name:zlast}
 #bp_go .shade{position:absolute;inset:0;background:radial-gradient(120% 100% at 50% 50%,transparent 40%,#000a 100%),linear-gradient(transparent 55%,#000c);pointer-events:none}
 #bp_go .pf,#bp_go .nm{opacity:0;position:relative;z-index:2;animation:none}
 #bp_go.fin .pf{animation:bigin .6s cubic-bezier(.2,1.3,.3,1) both}
 #bp_go.fin .nm{animation:fadeup .6s .15s both}
+#bp_go .sb{position:relative;z-index:2;font-size:clamp(12px,3.4vw,18px);letter-spacing:.2em;font-weight:800;opacity:.9;text-shadow:0 2px 10px #000;min-height:1em}
 #bp_go .go,#bp_go .dots{position:relative;z-index:2;text-shadow:0 2px 10px #000}
 #bp_go .go.top{position:absolute;left:0;right:0;bottom:12vh;transition:bottom .5s}
 #bp_go.fin .go.top{position:relative;bottom:auto}
@@ -111,7 +113,7 @@ h1.neon{font-size:clamp(30px,9vw,54px);line-height:1}
 </section>
 
 <div class="bigp" id="bp_ask"><div class="pf" id="bp_pf"></div><div class="nm" id="bp_nm"></div><div class="q">¿Este es tu personaje?</div><div class="row"><button class="btn" id="bp_no" type="button">No</button><button class="btn main" id="bp_si" type="button">Sí</button></div></div>
-<div class="bigp" id="bp_go"><div class="zl" id="bg_zl"></div><div class="shade"></div><div class="pf" id="bg_pf"></div><div class="nm" id="bg_nm"></div><div class="go top">DE CAMINO A LAS VOTACIONES</div><div class="dots"><i></i><i></i><i></i></div></div>
+<div class="bigp" id="bp_go"><div class="zl" id="bg_zl"></div><div class="shade"></div><div class="pf" id="bg_pf"></div><div class="nm" id="bg_nm"></div><div class="go top" id="bg_go">DE CAMINO A LAS VOTACIONES</div><div class="sb" id="bg_sub"></div><div class="dots"><i></i><i></i><i></i></div></div>
 <div class="modal" id="m_pick"><div class="box"><h3 id="mp_t"></h3><p>Una vez dentro no podrás cambiar de personaje desde este móvil.</p><div class="row"><button class="btn" id="mp_no">No</button><button class="btn main" id="mp_si">Sí, soy yo</button></div></div></div>
 <div class="modal" id="m_fin"><div class="box"><h3>¿Finalizar tu votación?</h3><p><b>Esta acción es IRREVERSIBLE.</b> Tus votos se guardarán definitivamente y no podrás revisarlos, modificarlos ni volver a votar en esta sesión.</p><div class="row"><button class="btn" id="mf_no">Todavía no</button><button class="btn main" id="mf_si">Finalizar definitivamente</button></div></div></div>
 
@@ -165,15 +167,18 @@ function drawPick(){
 }
 var loadT0=0;
 function bigFill(pf,nm,p){var f=$(pf);f.innerHTML="";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];f.appendChild(im);$(nm).textContent=p[1]}
-var ZOOM=["media/zoom1.jpg","media/zoom2.jpg","media/zoom3.jpg","media/zoom4.jpg","media/zoom5.jpg"],ZT=[];
-function preZoom(){ZOOM.forEach(function(u){var i=new Image();i.src=u})}
+var ZT=[],finAt=null;
+function preZoom(){if(preZoom.d)return;preZoom.d=1;try{var v=document.createElement("video");v.preload="auto";v.src="media/carga.mp4";v.muted=true;v.load()}catch(e){}}
 function startZoom(){
-  var L=$("bg_zl");L.innerHTML="";var g=$("bp_go");g.classList.remove("fin");clearTimeout(ZT[0]);
-  ZOOM.forEach(function(u,k){var im=document.createElement("img");im.src=u;im.alt="";var last=k===ZOOM.length-1;if(last)im.className="last";
-    im.style.setProperty("--zd",(last?2.2:1.55)+"s");im.style.setProperty("--zs",(k*1.15)+"s");L.appendChild(im)});
-  ZT[0]=setTimeout(function(){g.classList.add("fin")},ZOOM.length*1.15*1000+300);
+  var L=$("bg_zl");L.innerHTML="";var g=$("bp_go");g.classList.remove("fin");finAt=null;clearTimeout(ZT[0]);$("bg_go").textContent="DE CAMINO A LAS VOTACIONES";$("bg_sub").textContent="";
+  var v=document.createElement("video");v.src="media/carga.mp4";v.setAttribute("playsinline","");v.playsInline=true;v.preload="auto";L.appendChild(v);
+  function fin(){if(finAt)return;finAt=Date.now();clearTimeout(ZT[0]);g.classList.add("fin");$("bg_go").textContent="YA ESTÁS EN EL LUGAR";$("bg_sub").textContent="ENTRANDO A LAS VOTACIONES"}
+  v.onended=fin;v.onerror=fin;
+  var pr=v.play();if(pr&&pr.catch)pr.catch(function(){v.muted=true;var p2=v.play();if(p2&&p2.catch)p2.catch(fin)});
+  ZT[0]=setTimeout(fin,7000);
 }
-function hideLoad(){clearTimeout(ZT[0]);$("bp_go").classList.remove("on","fin")}
+function afterLoad(cb){(function w(){if(finAt&&Date.now()-finAt>=2600)return cb();setTimeout(w,80)})()}
+function hideLoad(){clearTimeout(ZT[0]);var v=$("bg_zl").querySelector("video");if(v)try{v.pause()}catch(e){}$("bp_go").classList.remove("on","fin")}
 function holdSetup(b,p){
   var t=null,fired=false;
   function clr(){clearTimeout(t);t=null;b.classList.remove("hold")}
@@ -189,7 +194,7 @@ function tryJoin(ch,auto){
   U.rpc("join_session",{p_code:code,p_char:ch,p_token:token}).then(function(r){
     setOnline(true);
     if(r.ok){me=ch;meP=U.CHAR[ch];U.ls(KC,ch);clearInterval(pickT);
-      if($("bp_go").classList.contains("on")){setTimeout(function(){startPoll();setTimeout(hideLoad,600)},Math.max(0,7600-(Date.now()-loadT0)))}else startPoll();return}
+      if($("bp_go").classList.contains("on")){afterLoad(function(){startPoll();setTimeout(hideLoad,600)})}else startPoll();return}
     hideLoad();
     if(r.error==="device_has_other")return tryJoin(r.char,true);
     if(r.error==="expelled")return fail("Expulsado","El organizador te ha expulsado de esta sesión.");
