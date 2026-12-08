@@ -20,6 +20,8 @@ h1.neon{font-size:clamp(30px,9vw,54px);line-height:1}
 #s_lobby .lbx{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:1.6vh;text-shadow:0 2px 10px #000}
 #s_lobby .lpf{height:min(48vh,calc((100vw - 56px)*1.5));aspect-ratio:2/3;border:3px solid var(--gold);border-radius:18px;overflow:hidden;box-shadow:0 0 50px #ffc83a99,0 18px 44px #000b}
 #s_lobby .lpf img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+#s_lobby .lpf{animation:lblink 1s ease-in-out infinite}
+@keyframes lblink{0%,100%{opacity:1;box-shadow:0 0 60px #ffc83acc,0 18px 44px #000b;border-color:var(--gold)}50%{opacity:.25;box-shadow:0 0 6px #ffc83a44,0 18px 44px #000b;border-color:#ffc83a66}}
 #s_lobby .lw{font-size:clamp(14px,4.2vw,22px);letter-spacing:.2em;font-weight:900;color:var(--gold)}
 #s_lobby .lq{font-size:clamp(13px,3.8vw,18px);font-weight:700;letter-spacing:.08em}
 #s_lobby .lc{font-size:clamp(14px,4vw,20px);font-weight:900;background:#000a;border:1px solid #ffffff33;border-radius:20px;padding:6px 16px}
@@ -139,6 +141,10 @@ var NC=PN.CATS.length;
 var LM=null;
 function lmUnlock(){try{if(!LM){LM=window.__LM=new Audio("media/espera.mp3");LM.loop=true;LM.preload="auto"}LM.volume=0;var p=LM.play();if(p&&p.then)p.then(function(){LM.pause()}).catch(function(){})}catch(e){}}
 function lmPlay(){try{if(!LM){LM=window.__LM=new Audio("media/espera.mp3");LM.loop=true}if(!LM.paused&&LM.volume>0)return;LM.volume=0;var p=LM.play();if(p&&p.catch)p.catch(function(){});var i=0,t=setInterval(function(){i++;try{LM.volume=Math.min(.75,i*.75/15)}catch(e){}if(i>=15)clearInterval(t)},60)}catch(e){}}
+function lmRetry(){var l=$("s_lobby");if(l&&l.classList.contains("on")&&(!LM||LM.paused))lmPlay()}
+["pointerdown","touchstart","click","keydown"].forEach(function(e){document.addEventListener(e,lmRetry,{passive:true})});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)lmRetry()});
+setInterval(lmRetry,2500);
 function lmStop(){if(!LM||LM.paused)return;var a=LM,i=0,v=a.volume,t=setInterval(function(){i++;try{a.volume=Math.max(0,v*(1-i/10))}catch(e){}if(i>=10){clearInterval(t);try{a.pause()}catch(e){}}},50)}
 function scr(id){if(id==="s_lobby")lmPlay();else if(id!=="s_load")lmStop();["s_load","s_err","s_pick","s_lobby","vote","s_done"].forEach(function(x){$(x).classList.toggle("on",x===id)});window.scrollTo(0,0)}
 function fail(t,m,retry){$("e_t").textContent=t;$("e_m").textContent=m;$("e_b").style.display=retry?"inline-block":"none";$("e_b").onclick=function(){scr("s_load");boot()};scr("s_err");stopPoll()}
