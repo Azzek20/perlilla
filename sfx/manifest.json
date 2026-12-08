@@ -1,0 +1,46 @@
+{
+ "roll_3": {
+  "hit": 2.6,
+  "dur": 3.5
+ },
+ "roll_2": {
+  "hit": 3.0,
+  "dur": 3.9
+ },
+ "roll_1": {
+  "hit": 4.2,
+  "dur": 4.45
+ },
+ "roll_a3": {
+  "hit": 6.0,
+  "dur": 7.0
+ },
+ "roll_a2": {
+  "hit": 7.0,
+  "dur": 8.0
+ },
+ "roll_a1": {
+  "hit": 9.0,
+  "dur": 9.3
+ },
+ "epic_win": {
+  "dur": 10.686,
+  "final": 6.857
+ },
+ "epic_awards": {
+  "dur": 17.543,
+  "final": 13.714
+ },
+ "welcome": {
+  "hit": 2.4,
+  "dur": 7.5
+ },
+ "transition": {
+  "hit": 1.5,
+  "dur": 4.2
+ },
+ "awards_intro": {
+  "hit": 8.0,
+  "dur": 11.4
+ }
+}
