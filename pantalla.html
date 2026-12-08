@@ -123,6 +123,7 @@ input,select{font:inherit;color:#fff;background:#0008;border:1px solid #fff4;bor
 .rch .rf img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
 .rch .rn{font-size:clamp(22px,3.4vw,54px);font-weight:900;font-style:italic;text-shadow:3px 3px 0 var(--pink),-2px -1px 0 var(--cyan)}
 .rch .eq{display:flex;gap:4px;height:18px;align-items:flex-end}.rch .eq i{display:block;width:6px;height:4px;background:var(--gold);border-radius:2px}
+.chs.four{gap:min(3vw,40px)}.chs.four .rf{height:min(34vh,19vw*1.5)}.chs.four .rn{font-size:clamp(16px,2.4vw,38px)}
 .rch.talk{filter:none;transform:scale(1.03)}
 .rch.talk .rf{border-color:var(--gold);box-shadow:0 0 50px #ffc83acc,0 14px 40px #000a;animation:rtalk .5s ease-in-out infinite}
 .rch.talk .eq i{animation:req .4s ease-in-out infinite alternate}.rch.talk .eq i:nth-child(2){animation-delay:.1s}.rch.talk .eq i:nth-child(3){animation-delay:.2s}.rch.talk .eq i:nth-child(4){animation-delay:.05s}.rch.talk .eq i:nth-child(5){animation-delay:.15s}
@@ -241,8 +242,7 @@ input,select{font:inherit;color:#fff;background:#0008;border:1px solid #fff4;bor
   <div id="i_stage"></div><div id="i_wall"></div>
   <div id="i_end"><div class="grid" id="i_grid"></div><div class="tt neon" id="i_tt">¡TODOS LOS PERLILLA ESTÁN AQUÍ!</div><div class="ss">PREPÁRATE PARA VOTAR</div></div>
   <div id="i_rules"><div class="rt">NORMAS DE LA GALA</div><div class="chs">
-    <div class="rch" id="rc_azzek"><div class="rf" id="rf_azzek"></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="rn">AZZEK</div></div>
-    <div class="rch" id="rc_alberto"><div class="rf" id="rf_alberto"></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="rn">ALBERTO</div></div>
+    
   </div><div class="sub"><div class="w" id="r_who"></div><div class="tx" id="r_tx"></div></div></div>
   <button class="pill" id="i_skip" type="button">Saltar introducción ▸</button></div>
 
@@ -377,12 +377,12 @@ var HIT={roll_3:2.6,roll_2:3.0,roll_1:4.2,roll_a3:6.0,roll_a2:7.0,roll_a1:9.0,we
 var SFX=(function(){
   /* Web Audio: los sonidos se descargan y decodifican de antemano y se programan con el reloj de audio, así que
      arrancan al instante y el golpe final de cada redoble cae justo en el segundo que se espera. Solo puede sonar UNO a la vez. */
-  var NAMES=["roll_3","roll_2","roll_1","roll_a3","roll_a2","roll_a1","epic_win","epic_awards","welcome","transition","awards_intro","n_a1","n_a2","n_a3","n_a4","n_a5","n_a6","n_a7","n_b1","n_b2","n_b3","n_b4","n_b5","n_b6"],buf={},ctx=null,gen=0,cur=null,loading=null,fadeT=null,muted=false;
+  var NAMES=["roll_3","roll_2","roll_1","roll_a3","roll_a2","roll_a1","epic_win","epic_awards","welcome","transition","awards_intro","m_david","m_valdi","r1","r2","r3","r4","r5","r6","r7","r8","r9"],buf={},ctx=null,gen=0,cur=null,loading=null,fadeT=null,muted=false;
   var LOG=window.__SFX_LOG||null;
   function getCtx(){if(!ctx){var C=window.AudioContext||window.webkitAudioContext;if(C){try{ctx=new C()}catch(e){ctx=null}}}return ctx}
   function load(){
     if(loading)return loading;var c=getCtx();if(!c)return Promise.resolve();
-    loading=Promise.all(NAMES.map(function(n){return fetch((n.indexOf("n_")===0?"media/voz/":"sfx/")+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
+    loading=Promise.all(NAMES.map(function(n){return fetch(((n.indexOf("r")===0&&n.length<=2)||n.indexOf("m_")===0?"media/voz/":"sfx/")+n+".mp3").then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()})
       .then(function(ab){return new Promise(function(res,rej){var p=c.decodeAudioData(ab,res,rej);if(p&&p.catch)p.catch(rej)})}).then(function(b){buf[n]=b}).catch(function(){})}));
     return loading;
   }
@@ -464,20 +464,19 @@ async function showChar(p,k,n,tok){
   $("i_stage").appendChild(w);
   await iwait(1450,tok);w.classList.add("bye");await iwait(260,tok);w.remove();
 }
-var RULES=[
- ["a","n_a1",6.8,"¡Muy buenas, chavales! ¿Qué pasa? Bienvenidos a los Premios Perlilla Awards. Estamos en la octava edición."],
- ["b","n_b1",6.4,"Tenéis que escanear el QR, elegir vuestro personaje y esperar a que empiece la gala."],
- ["a","n_a2",8.6,"Hay 19 categorías. En cada una elegís tres nominados: el primero se llevará tres puntos, el segundo dos puntos y el tercero un punto."],
- ["b","n_b2",4.3,"No podéis votar a vosotros mismos, ni nada de lo que salga ahí."],
- ["b","n_b3",3.4,"Si alguna categoría no os convence, podéis hacer voto nulo."],
- ["a","n_a3",2.8,"Cuando lo tengáis claro, pulsáis «Finalizar»."],
- ["a","n_a4",3.0,"Ojo, tened cuidado, porque luego no se podrá cambiar."],
- ["b","n_b4",5.0,"Si alguno hace trampa… ¡ah! Nos lo cargamos y lo pulsamos."],
- ["b","n_b5",1.8,"Aquí sí hay dictadura."],
- ["a","n_a5",7.0,"Al acabar todo habrá una cuenta atrás y empieza la gala: tercer puesto, segundo y primero."],
- ["b","n_b6",4.3,"Tenéis que votar siempre con cabeza, para que no haya tongos."],
- ["a","n_a6",2.1,"Espero que lo pasemos muy bien."],
- ["a","n_a7",4.0,"Que no haya trampas, que no haya tongos, y espero que os guste a todos."]];
+/* guion: [personaje(s) en pantalla, quien habla, audio, duración, subtítulo] */
+var SCENES=[
+ ["LA MASONERÍA",["david"],"david","m_david",13.1,"Atentos, plebeyos. La masonería, a partir de ahora, os da permiso para votar. Os decimos cuándo, cómo y hasta si podéis hacerlo. Todavía os preguntáis quién tiene el poder."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"azzek","r1",8.1,"Muy buenas a todos, perlillas. ¿Qué tal, cómo estáis? Estamos de vuelta con otra nueva edición: la octava edición de los Premios Perlilla Awards."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"alberto","r2",8.2,"Ahora, después, vamos a ver un QR que tenéis que escanear. Tenéis que elegir vuestro personaje y esperar a que empiece la gala."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"azzek","r3",10.3,"Tenemos 19 categorías. En cada una elegís tres nominados. El primero se llevará 3 puntos, el segundo 2 puntos y el tercero 1 punto."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"alberto","r4",13.1,"No podéis votar a vosotros mismos, para que no haya más tongos, ni nada de lo que aparezca. Si alguna categoría no os convence y no sabéis qué votar, podéis hacer voto nulo."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"azzek","r5",6.3,"Cuando lo tengáis claro, pulsáis «Finalizar». Pero ojo: ya no se puede cambiar. Tened cuidado."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"alberto","r6",7.9,"Si vemos que alguien hace trampa, lo vamos a expulsar sin piedad ninguna y no contarán sus votos."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"azzek","r7",7.2,"Al acabar todos habrá una cuenta atrás y empezará la gala: el tercero, el segundo y el ganador."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"alberto","r8",4.9,"Recordad: votad siempre con cabeza, no con el corazón."],
+ ["NORMAS DE LA GALA",["azzek","alberto"],"azzek","r9",6.1,"Y ahora sí que sí, vamos a pasarlo muy bien. Espero que os guste, y a disfrutar. ¡Que gane el mejor!"],
+ ["LA MASONERÍA",["valdi"],"valdi","m_valdi",12.8,"Recordad, plebeyos: el voto masón vale doble. No estáis a nuestro nivel. Y por cierto, lo mismo el año que viene conseguís acabar con la masonería. ¿Quién sabe? Mucha suerte y buenas noches."]];
 var vEl=null;
 function voice(n,dur,tok){
   if(SFX.has(n)){SFX.play(n);return Promise.race([SFX.ended(n),iwait(dur*1000+500,tok)])}
@@ -494,20 +493,41 @@ function paradeMusic(on){
   try{parade=new Audio("media/desfile.mp3");parade.volume=0;var a2=parade,pr=a2.play();if(pr&&pr.catch)pr.catch(function(){});
     var i=0,t=setInterval(function(){i++;try{a2.volume=Math.min(.85,i*.85/20)}catch(e){}if(i>=20)clearInterval(t)},50)}catch(e){}
 }
+var NOMB={david:"DAVID",azzek:"AZZEK",alberto:"ALBERTO",valdi:"VALDI"};
+function setChars(ids,cls){
+  var C=$("i_rules").querySelector(".chs");C.innerHTML="";C.className="chs"+(cls?" "+cls:"");
+  ids.forEach(function(k){var p=PN.P.filter(function(x){return x[0]===k})[0];
+    var d=document.createElement("div");d.className="rch";d.id="rc_"+k;
+    d.innerHTML='<div class="rf"><img alt=""></div><div class="eq"><i></i><i></i><i></i><i></i><i></i></div><div class="rn"></div>';
+    d.querySelector("img").src=U.src(p);d.querySelector(".rn").textContent=NOMB[k]||p[1].toUpperCase();C.appendChild(d)})
+}
 async function runRules(tok){
-  var R=$("i_rules"),P=PN.P;
-  ["azzek","alberto"].forEach(function(k){var p=P.filter(function(x){return x[0]===k})[0],f=$("rf_"+k);f.innerHTML="";var im=document.createElement("img");im.src=U.src(p);im.alt=p[1];f.appendChild(im)});
-  $("rc_azzek").classList.remove("talk");$("rc_alberto").classList.remove("talk");$("r_who").textContent="";$("r_tx").textContent="";
+  var R=$("i_rules");
+  $("r_who").textContent="";$("r_tx").textContent="";setChars(["david"]);
   R.style.display="flex";bgmTo(.04,500);await iwait(700,tok);
-  for(var i=0;i<RULES.length&&tok===introRun&&!introSkip;i++){
-    var L=RULES[i],who=L[0]==="a"?"azzek":"alberto";
-    $("rc_azzek").classList.toggle("talk",who==="azzek");$("rc_alberto").classList.toggle("talk",who==="alberto");
-    $("r_who").textContent=who==="azzek"?"AZZEK":"ALBERTO";$("r_tx").textContent=L[3];
-    await voice(L[1],L[2],tok);
-    $("rc_azzek").classList.remove("talk");$("rc_alberto").classList.remove("talk");
-    await iwait(i===RULES.length-1?600:380,tok);
+  var prev="";
+  for(var i=0;i<SCENES.length&&tok===introRun&&!introSkip;i++){
+    var L=SCENES[i],key=L[1].join();
+    if(key!==prev){prev=key;setChars(L[1]);$("i_rules").querySelector(".rt").textContent=L[0];await iwait(450,tok)}
+    var who=L[2];var el=$("rc_"+who);if(el)el.classList.add("talk");
+    $("r_who").textContent=NOMB[who];$("r_tx").textContent=L[5];
+    await voice(L[3],L[4],tok);
+    if(el)el.classList.remove("talk");
+    await iwait(i===SCENES.length-1?500:380,tok);
   }
-  SFX.stopAll();try{vEl&&vEl.pause()}catch(e){}R.style.display="none";
+  /* los cuatro se presentan como los MASONES */
+  if(tok===introRun&&!introSkip){
+    setChars(["david","azzek","alberto","valdi"],"four");$("i_rules").querySelector(".rt").textContent="";
+    $("r_who").textContent="";$("r_tx").textContent="";
+    flashI();$("iconf").style.zIndex=8;
+    SFX.play("welcome");
+    await iwait(500,tok);
+    $("r_who").textContent="LOS MASONES";$("r_tx").textContent="¡Somos los masones!";
+    Array.prototype.forEach.call(R.querySelectorAll(".rch"),function(c,k){setTimeout(function(){c.classList.add("talk")},k*250)});
+    introFX.confetti(260);
+    await iwait(5200,tok);
+  }
+  SFX.stopAll();try{vEl&&vEl.pause()}catch(e){}R.style.display="none";$("iconf").style.zIndex="";
 }
 async function runIntro(){
   if(introRunning)return;introRunning=true;introSkip=false;skip=false;var tok=++introRun,P=PN.P,I=$("intro");
